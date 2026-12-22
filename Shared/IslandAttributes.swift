@@ -161,29 +161,44 @@ enum DisplayMode: String, Codable, CaseIterable, Identifiable {
 }
 
 enum TerminalTheme: String, Codable, CaseIterable, Identifiable {
-    case native, crtGreen, amber
+    case native, crtGreen, amber, gruvbox, catppuccin, nord, tokyoNight, dracula
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .native:   return "native"
-        case .crtGreen: return "CRT green"
-        case .amber:    return "amber"
+        case .native:     return "native"
+        case .crtGreen:   return "CRT green"
+        case .amber:      return "amber"
+        case .gruvbox:    return "Gruvbox"
+        case .catppuccin: return "Catppuccin"
+        case .nord:       return "Nord"
+        case .tokyoNight: return "Tokyo Night"
+        case .dracula:    return "Dracula"
         }
     }
 
     func accent(for mood: TuxMood) -> Color {
         switch self {
-        case .native:   return mood.tintColor
-        case .crtGreen: return Color(red: 0.20, green: 0.96, blue: 0.35)
-        case .amber:    return Color(red: 1.00, green: 0.70, blue: 0.12)
+        case .native:     return mood.tintColor
+        case .crtGreen:   return Color(red: 0.20, green: 0.96, blue: 0.35)
+        case .amber:      return Color(red: 1.00, green: 0.70, blue: 0.12)
+        case .gruvbox:    return Color(red: 0.98, green: 0.74, blue: 0.18)
+        case .catppuccin: return Color(red: 0.80, green: 0.65, blue: 0.97)
+        case .nord:       return Color(red: 0.53, green: 0.75, blue: 0.82)
+        case .tokyoNight: return Color(red: 0.48, green: 0.64, blue: 0.97)
+        case .dracula:    return Color(red: 1.00, green: 0.47, blue: 0.78)
         }
     }
 
     func textColor() -> Color {
         switch self {
-        case .native:   return .white
-        case .crtGreen: return Color(red: 0.72, green: 1.00, blue: 0.78)
-        case .amber:    return Color(red: 1.00, green: 0.88, blue: 0.62)
+        case .native:     return .white
+        case .crtGreen:   return Color(red: 0.72, green: 1.00, blue: 0.78)
+        case .amber:      return Color(red: 1.00, green: 0.88, blue: 0.62)
+        case .gruvbox:    return Color(red: 0.92, green: 0.86, blue: 0.70)
+        case .catppuccin: return Color(red: 0.80, green: 0.84, blue: 0.96)
+        case .nord:       return Color(red: 0.90, green: 0.91, blue: 0.94)
+        case .tokyoNight: return Color(red: 0.75, green: 0.79, blue: 0.96)
+        case .dracula:    return Color(red: 0.97, green: 0.97, blue: 0.95)
         }
     }
 }

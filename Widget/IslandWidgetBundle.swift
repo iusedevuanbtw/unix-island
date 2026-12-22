@@ -5,5 +5,6 @@ import WidgetKit
 struct IslandWidgetBundle: WidgetBundle {
     var body: some Widget {
         IslandWidgetLiveActivity()
+        HomeNeofetchWidget()
     }
 }

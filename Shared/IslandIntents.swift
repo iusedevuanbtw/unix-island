@@ -104,3 +104,27 @@ struct ToggleExpandIntent: LiveActivityIntent {
         return .result()
     }
 }
+
+
+struct UnixIslandShortcuts: AppShortcutsProvider {
+    static var appShortcuts: [AppShortcut] {
+        AppShortcut(
+            intent: RefreshPCStatsIntent(),
+            phrases: [
+                "Обнови стату в \(.applicationName)",
+                "Refresh stats in \(.applicationName)"
+            ],
+            shortTitle: "Обновить стату",
+            systemImageName: "arrow.clockwise"
+        )
+        AppShortcut(
+            intent: CycleMoodIntent(),
+            phrases: [
+                "Смени маскота в \(.applicationName)",
+                "Next mascot in \(.applicationName)"
+            ],
+            shortTitle: "Сменить маскота",
+            systemImageName: "sparkles"
+        )
+    }
+}

@@ -563,11 +563,43 @@ struct ContentView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 4)
 
-                Picker("Тема", selection: $theme) {
-                    ForEach(TerminalTheme.allCases) { t in Text(t.label).tag(t) }
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(TerminalTheme.allCases) { t in
+                            let isActive = theme == t
+                            let chipColor = t.accent(for: currentMood)
+                            Button {
+                                withAnimation(.spring(response: 0.28, dampingFraction: 0.8)) {
+                                    theme = t
+                                    pushUpdateIfActive()
+                                }
+                            } label: {
+                                HStack(spacing: 6) {
+                                    Circle()
+                                        .fill(chipColor)
+                                        .frame(width: 8, height: 8)
+                                    Text(t.label)
+                                        .font(.caption2.monospaced().bold())
+                                        .foregroundStyle(isActive ? .white : .white.opacity(0.7))
+                                }
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 8)
+                                .background(
+                                    isActive ? chipColor.opacity(0.28) : Color.white.opacity(0.06),
+                                    in: Capsule()
+                                )
+                                .overlay(
+                                    Capsule().stroke(
+                                        isActive ? chipColor.opacity(0.9) : Color.white.opacity(0.12),
+                                        lineWidth: isActive ? 1.2 : 0.8
+                                    )
+                                )
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.vertical, 2)
                 }
-                .pickerStyle(.segmented)
-                .onChange(of: theme) { _, _ in pushUpdateIfActive() }
             }
             .padding(16)
             .liquidGlass(cornerRadius: 24)
