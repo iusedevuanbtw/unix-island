@@ -5,14 +5,13 @@ import WidgetKit
 struct IslandWidgetLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: IslandAttributes.self) { context in
-            // Экран блокировки / баннер
             HStack(spacing: 12) {
                 TuxPixelView(mood: context.state.mood, size: 42)
                     .padding(4)
                     .background(Color.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 10))
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(context.attributes.petName)
+                    Text(context.state.mood.buttonLabel)
                         .font(.headline)
                         .foregroundStyle(.white)
                     Text(context.state.statusText)
@@ -44,7 +43,7 @@ struct IslandWidgetLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.center) {
                     VStack(spacing: 2) {
-                        Text(context.attributes.petName)
+                        Text("UNIX Island")
                             .font(.caption.bold())
                             .foregroundStyle(.secondary)
                         Text(context.state.statusText)
@@ -54,7 +53,7 @@ struct IslandWidgetLiveActivity: Widget {
                     }
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    Text("mode: \(context.state.mood.rawValue)")
+                    Text("os: \(context.state.mood.rawValue)")
                         .font(.caption2.monospaced())
                         .foregroundStyle(.gray)
                 }
@@ -67,7 +66,7 @@ struct IslandWidgetLiveActivity: Widget {
                     .foregroundStyle(context.state.mood.tintColor)
                     .padding(.trailing, 2)
             } minimal: {
-                TuxPixelView(mood: context.state.mood, size: 18, faceOnly: true)
+                TuxPixelView(mood: context.state.mood, size: 18)
             }
             .keylineTint(context.state.mood.tintColor)
         }

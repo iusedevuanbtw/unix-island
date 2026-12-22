@@ -2,8 +2,8 @@ import ActivityKit
 import SwiftUI
 
 struct ContentView: View {
-    @State private var currentMood: TuxMood = .idle
-    @State private var statusMessage: String = "Готов поселить Tux на островок"
+    @State private var currentMood: TuxMood = .tux
+    @State private var statusMessage: String = "Выбирай маскота или дистрибутив для Dynamic Island"
     @State private var isError: Bool = false
 
     private let columns = [
@@ -16,14 +16,13 @@ struct ContentView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 20) {
-                    // Превью Tux
                     VStack(spacing: 10) {
-                        TuxPixelView(mood: currentMood, size: 96)
+                        TuxPixelView(mood: currentMood, size: 104)
                             .padding(16)
                             .background(Color.black, in: RoundedRectangle(cornerRadius: 24))
                             .overlay(
                                 RoundedRectangle(cornerRadius: 24)
-                                    .stroke(currentMood.tintColor.opacity(0.6), lineWidth: 2)
+                                    .stroke(currentMood.tintColor.opacity(0.7), lineWidth: 2)
                             )
 
                         Text(currentMood.title)
@@ -32,7 +31,6 @@ struct ContentView: View {
                     }
                     .padding(.top, 8)
 
-                    // Статус Live Activity и ошибки прямо на экране
                     Text(statusMessage)
                         .font(.footnote.monospaced())
                         .foregroundStyle(isError ? .red : .secondary)
@@ -44,20 +42,18 @@ struct ContentView: View {
                             in: RoundedRectangle(cornerRadius: 12)
                         )
 
-                    // Кнопки режимов Tux
                     LazyVGrid(columns: columns, spacing: 12) {
                         ForEach(TuxMood.allCases) { mood in
                             Button {
                                 setMood(mood)
                             } label: {
                                 VStack(spacing: 6) {
-                                    Image(systemName: mood.sfSymbol)
-                                        .font(.title3)
+                                    TuxPixelView(mood: mood, size: 32)
                                     Text(mood.buttonLabel)
                                         .font(.caption.bold())
                                 }
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, 12)
+                                .padding(.vertical, 10)
                                 .background(
                                     currentMood == mood
                                         ? mood.tintColor.opacity(0.25)
@@ -76,7 +72,6 @@ struct ContentView: View {
                         }
                     }
 
-                    // Убрать с островка
                     Button(role: .destructive) {
                         stopActivity()
                     } label: {
@@ -89,7 +84,7 @@ struct ContentView: View {
                 }
                 .padding()
             }
-            .navigationTitle("Tux Island")
+            .navigationTitle("UNIX Island")
         }
     }
 
@@ -109,18 +104,18 @@ struct ContentView: View {
             Task {
                 await active.update(ActivityContent(state: newState, staleDate: nil))
                 await MainActor.run {
-                    statusMessage = "Обновлено: \(mood.title). Сверни приложение, чтобы увидеть в Dynamic Island."
+                    statusMessage = "На острове теперь: \(mood.title)"
                 }
             }
         } else {
             do {
-                let attributes = IslandAttributes(petName: "Tux")
+                let attributes = IslandAttributes(petName: mood.buttonLabel)
                 _ = try Activity<IslandAttributes>.request(
                     attributes: attributes,
                     content: ActivityContent(state: newState, staleDate: nil),
                     pushType: nil
                 )
-                statusMessage = "Tux запущен (\(mood.title)). Свайпни на рабочий стол!"
+                statusMessage = "Запущено: \(mood.title). Свайпай на рабочий стол!"
             } catch {
                 isError = true
                 statusMessage = "Ошибка Activity.request: \(error.localizedDescription)"
@@ -143,7 +138,7 @@ struct ContentView: View {
             }
             await MainActor.run {
                 isError = false
-                statusMessage = "Tux убран с островка."
+                statusMessage = "Остров очищен."
             }
         }
     }
