@@ -1,10 +1,10 @@
-name: IslandPet
+name: UNIX Island
 options:
   bundleIdPrefix: com.yardg
   deploymentTarget:
     iOS: "17.0"
 targets:
-  IslandPet:
+  UNIX Island:
     type: application
     platform: iOS
     sources:
@@ -13,7 +13,7 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: IslandPet
+        CFBundleDisplayName: UNIX Island
         NSSupportsLiveActivities: true
         UILaunchScreen: {}
     settings:

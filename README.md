@@ -1,4 +1,4 @@
-# IslandPet
+# UNIX Island
 
 UNIX-themed Live Activity (`Dynamic Island`) widget for iOS. Shows your chosen distro/BSD mascot, terminal-style `neofetch` / `fastfetch` / `uname` output, and live on-device iPhone telemetry.
 
@@ -19,9 +19,9 @@ UNIX-themed Live Activity (`Dynamic Island`) widget for iOS. Shows your chosen d
 - Sideloading tool: [SideStore](https://sidestore.io/) or [AltStore](https://altstore.io/)
 
 ## Installation
-1. Download `IslandPet.ipa` from [Releases](../../releases/latest).
+1. Download the `.ipa` from [Releases](../../releases/latest).
 2. Install it via **SideStore** or **AltStore**.
-3. Open **Settings → IslandPet** and make sure **Live Activities** are enabled.
+3. Open **Settings → UNIX Island** and make sure **Live Activities** are enabled.
 4. Launch the app, pick a mascot, and swipe to the Home Screen.
 
 ## Building from source
