@@ -3,7 +3,69 @@ import PhotosUI
 import SwiftUI
 import UIKit
 
+private enum AppTab: String, CaseIterable, Identifiable {
+    case mascot
+    case terminal
+    case hardware
+    case island
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .mascot:   return "Маскот"
+        case .terminal: return "Терминал"
+        case .hardware: return "Железо"
+        case .island:   return "Остров"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .mascot:   return "sparkles"
+        case .terminal: return "terminal"
+        case .hardware: return "cpu"
+        case .island:   return "rectangle.topthird.inset.filled"
+        }
+    }
+}
+
+private struct GlassSurfaceModifier: ViewModifier {
+    var cornerRadius: CGFloat = 24
+    var accent: Color? = nil
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        content
+            .background(.ultraThinMaterial, in: shape)
+            .overlay(
+                shape.stroke(
+                    LinearGradient(
+                        colors: [
+                            (accent ?? .white).opacity(0.45),
+                            Color.white.opacity(0.14),
+                            Color.white.opacity(0.04)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 1
+                )
+            )
+            .shadow(color: .black.opacity(0.28), radius: 18, x: 0, y: 10)
+    }
+}
+
+private extension View {
+    func liquidGlass(cornerRadius: CGFloat = 24, accent: Color? = nil) -> some View {
+        modifier(GlassSurfaceModifier(cornerRadius: cornerRadius, accent: accent))
+    }
+}
+
 struct ContentView: View {
+    @State private var selectedTab: AppTab = .mascot
+    @Namespace private var tabNamespace
+
     @State private var currentMood: TuxMood = .voidLinux
     @State private var customStatus: String = ""
     @State private var customOS: String = ""
@@ -19,9 +81,9 @@ struct ContentView: View {
     @State private var isError: Bool = false
 
     private let columns = [
-        GridItem(.flexible()),
-        GridItem(.flexible()),
-        GridItem(.flexible())
+        GridItem(.flexible(), spacing: 10),
+        GridItem(.flexible(), spacing: 10),
+        GridItem(.flexible(), spacing: 10)
     ]
 
     private let palette: [Color] = [
@@ -52,223 +114,468 @@ struct ContentView: View {
         customStatus.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    private var isIslandActive: Bool {
+        Activity<IslandAttributes>.activities.first != nil
+    }
+
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 14) {
-                    // Превью
-                    HStack(spacing: 14) {
-                        ZStack {
-                            Circle()
-                                .fill(accent.opacity(0.28))
-                                .frame(width: 74, height: 74)
-                                .blur(radius: 15)
-                            MascotView(
-                                mood: currentMood,
-                                size: 64,
-                                customImageData: customImageData,
-                                theme: theme
-                            )
-                        }
+        ZStack {
+            // Фоновый градиент с деликатным свечением под стекло
+            Color(red: 0.04, green: 0.04, blue: 0.06)
+                .ignoresSafeArea()
 
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(resolvedHost)
-                                .font(.subheadline.monospaced().bold())
-                                .foregroundStyle(accent)
-                            if displayMode == .uname {
-                                Text("Darwin \(resolvedOS) arm64 up:\(phoneUptime)")
-                                    .font(.caption2.monospaced())
-                                    .foregroundStyle(theme.textColor())
-                                    .lineLimit(2)
-                            } else {
-                                Text("os: \(resolvedOS)")
-                                    .font(.caption.monospaced())
-                                    .foregroundStyle(theme.textColor())
-                                Text("init: \(resolvedInit) • up: \(phoneUptime)")
-                                    .font(.caption2.monospaced())
-                                    .foregroundStyle(theme.textColor().opacity(0.85))
-                            }
-                            Text(phoneLine)
-                                .font(.caption2.monospaced().bold())
-                                .foregroundStyle(accent.opacity(0.95))
+            Circle()
+                .fill(accent.opacity(0.24))
+                .frame(width: 320, height: 320)
+                .blur(radius: 100)
+                .offset(x: -110, y: -260)
+                .allowsHitTesting(false)
+                .animation(.easeInOut(duration: 0.5), value: accent)
+
+            Circle()
+                .fill(Color.blue.opacity(0.14))
+                .frame(width: 280, height: 280)
+                .blur(radius: 110)
+                .offset(x: 130, y: 260)
+                .allowsHitTesting(false)
+
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 16) {
+                    // Заголовок
+                    HStack(alignment: .center) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("UNIX Island")
+                                .font(.title2.bold())
+                                .foregroundStyle(.white)
+                            Text(statusMessage)
+                                .font(.caption.monospaced())
+                                .foregroundStyle(isError ? .red : .white.opacity(0.62))
                                 .lineLimit(1)
-                            if !resolvedStatus.isEmpty {
-                                Text("$ \(resolvedStatus)")
-                                    .font(.caption2.monospaced())
-                                    .foregroundStyle(theme.textColor().opacity(0.9))
-                                    .lineLimit(1)
-                            }
-
-                            HStack(spacing: 3) {
-                                ForEach(0..<palette.count, id: \.self) { i in
-                                    RoundedRectangle(cornerRadius: 2)
-                                        .fill(theme == .native ? palette[i] : accent.opacity(0.25 + Double(i) * 0.09))
-                                        .frame(width: 12, height: 6)
-                                }
-                            }
-                            .padding(.top, 3)
                         }
-                        Spacer(minLength: 0)
-                    }
-                    .padding(14)
-                    .background(Color.black, in: RoundedRectangle(cornerRadius: 18))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 18)
-                            .stroke(accent.opacity(0.55), lineWidth: 1.5)
-                    )
-
-                    // Режим и тема
-                    VStack(spacing: 8) {
-                        Picker("Режим", selection: $displayMode) {
-                            ForEach(DisplayMode.allCases) { m in Text(m.label).tag(m) }
-                        }
-                        .pickerStyle(.segmented)
-                        .onChange(of: displayMode) { _, _ in pushUpdateIfActive() }
-
-                        Picker("Тема", selection: $theme) {
-                            ForEach(TerminalTheme.allCases) { t in Text(t.label).tag(t) }
-                        }
-                        .pickerStyle(.segmented)
-                        .onChange(of: theme) { _, _ in pushUpdateIfActive() }
-                    }
-
-                    // Кнопка обновить стату телефона
-                    Button {
-                        refreshStats()
-                    } label: {
-                        Label("обновить стату iPhone (RAM / IP / up)", systemImage: "arrow.clockwise")
-                            .font(.caption.monospaced().bold())
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 9)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(accent)
-
-                    fieldRow(prefix: "host:", placeholder: "yardg@iphone", text: $userHost)
-
-                    HStack(spacing: 8) {
-                        fieldRow(prefix: "os:", placeholder: currentMood.title, text: $customOS)
-                        fieldRow(prefix: "init:", placeholder: currentMood.initSystem, text: $customInit)
-                    }
-
-                    HStack(spacing: 8) {
-                        Text("$")
-                            .font(.callout.monospaced().bold())
-                            .foregroundStyle(accent)
-                        TextField("статус (напр. I use Void btw)", text: $customStatus)
-                            .font(.footnote.monospaced())
-                            .autocorrectionDisabled()
-                            .textInputAutocapitalization(.never)
-                        if !customStatus.isEmpty {
-                            Button { customStatus = "" } label: {
-                                Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 9)
-                    .background(Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
-
-                    HStack(spacing: 10) {
-                        PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
-                            Label(
-                                customImageData == nil ? "своя картинка" : "заменить картинку",
-                                systemImage: "photo.badge.plus"
-                            )
-                            .font(.caption.monospaced().bold())
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 9)
-                        }
-                        .buttonStyle(.bordered)
-                        .tint(accent)
-
-                        if customImageData != nil {
-                            Button(role: .destructive) {
-                                customImageData = nil
-                                selectedPhotoItem = nil
-                                pushUpdateIfActive()
-                            } label: {
-                                Image(systemName: "trash")
-                                    .padding(.vertical, 9)
-                                    .padding(.horizontal, 12)
-                            }
-                            .buttonStyle(.bordered)
-                        }
-                    }
-                    .onChange(of: selectedPhotoItem) { _, item in
-                        guard let item else { return }
-                        Task {
-                            if let raw = try? await item.loadTransferable(type: Data.self),
-                               let compressed = compressForActivity(raw) {
-                                await MainActor.run {
-                                    customImageData = compressed
-                                    statusMessage = "картинка сжата до \(compressed.count)B"
-                                    setMood(currentMood, keepCustomImage: true)
-                                }
-                            }
-                        }
-                    }
-
-                    Text(statusMessage)
-                        .font(.caption.monospaced())
-                        .foregroundStyle(isError ? .red : .secondary)
-                        .multilineTextAlignment(.center)
-
-                    LazyVGrid(columns: columns, spacing: 10) {
-                        ForEach(TuxMood.allCases) { mood in
-                            Button {
-                                customImageData = nil
-                                selectedPhotoItem = nil
-                                customOS = ""
-                                customInit = ""
-                                setMood(mood, keepCustomImage: false)
-                            } label: {
-                                VStack(spacing: 6) {
-                                    TuxPixelView(mood: mood, size: 34)
-                                    Text(mood.buttonLabel)
-                                        .font(.caption.bold())
-                                        .lineLimit(1)
-                                }
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 10)
-                                .background(
-                                    currentMood == mood && customImageData == nil
-                                        ? theme.accent(for: mood).opacity(0.24)
-                                        : Color.secondary.opacity(0.11),
-                                    in: RoundedRectangle(cornerRadius: 14)
-                                )
+                        Spacer()
+                        Button {
+                            refreshStats()
+                        } label: {
+                            Image(systemName: "arrow.clockwise")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .frame(width: 38, height: 38)
+                                .background(.ultraThinMaterial, in: Circle())
                                 .overlay(
-                                    RoundedRectangle(cornerRadius: 14)
-                                        .stroke(
-                                            currentMood == mood && customImageData == nil
-                                                ? theme.accent(for: mood) : .clear,
-                                            lineWidth: 1.5
-                                        )
+                                    Circle().stroke(Color.white.opacity(0.22), lineWidth: 1)
                                 )
-                            }
-                            .tint(theme.accent(for: mood))
                         }
                     }
+                    .padding(.top, 6)
 
-                    Button(role: .destructive) {
-                        stopActivity()
-                    } label: {
-                        Label("убрать с островка", systemImage: "xmark.circle.fill")
-                            .font(.subheadline.monospaced().bold())
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 10)
+                    // Постоянное компактное превью островка
+                    previewCard
+
+                    // Контент активной вкладки
+                    Group {
+                        switch selectedTab {
+                        case .mascot:
+                            mascotSection
+                        case .terminal:
+                            terminalSection
+                        case .hardware:
+                            hardwareSection
+                        case .island:
+                            islandSection
+                        }
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.red.opacity(0.85))
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
                 }
-                .padding()
+                .padding(.horizontal, 16)
+                .padding(.bottom, 110)
             }
-            .navigationTitle("UNIX Island")
-            .onChange(of: customStatus) { _, _ in pushUpdateIfActive() }
-            .onChange(of: customOS)     { _, _ in pushUpdateIfActive() }
-            .onChange(of: customInit)   { _, _ in pushUpdateIfActive() }
-            .onChange(of: userHost)     { _, _ in pushUpdateIfActive() }
+
+            // Плавающий капсульный слайдер категорий (Liquid Glass Dock)
+            VStack {
+                Spacer()
+                floatingCategorySlider
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 12)
+            }
         }
+        .preferredColorScheme(.dark)
+        .onChange(of: customStatus) { _, _ in pushUpdateIfActive() }
+        .onChange(of: customOS)     { _, _ in pushUpdateIfActive() }
+        .onChange(of: customInit)   { _, _ in pushUpdateIfActive() }
+        .onChange(of: userHost)     { _, _ in pushUpdateIfActive() }
+        .onChange(of: selectedPhotoItem) { _, item in
+            guard let item else { return }
+            Task {
+                if let raw = try? await item.loadTransferable(type: Data.self),
+                   let compressed = compressForActivity(raw) {
+                    await MainActor.run {
+                        customImageData = compressed
+                        statusMessage = "картинка сжата до \(compressed.count)B"
+                        setMood(currentMood, keepCustomImage: true)
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - Preview
+
+    private var previewCard: some View {
+        HStack(spacing: 14) {
+            ZStack {
+                Circle()
+                    .fill(accent.opacity(0.32))
+                    .frame(width: 68, height: 68)
+                    .blur(radius: 14)
+                MascotView(
+                    mood: currentMood,
+                    size: 58,
+                    customImageData: customImageData,
+                    theme: theme
+                )
+            }
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(resolvedHost)
+                    .font(.subheadline.monospaced().bold())
+                    .foregroundStyle(accent)
+                    .lineLimit(1)
+
+                if displayMode == .uname {
+                    Text("Darwin \(resolvedOS) arm64 up:\(phoneUptime)")
+                        .font(.caption2.monospaced())
+                        .foregroundStyle(theme.textColor())
+                        .lineLimit(1)
+                } else {
+                    Text("os: \(resolvedOS) • init: \(resolvedInit)")
+                        .font(.caption2.monospaced())
+                        .foregroundStyle(theme.textColor().opacity(0.92))
+                        .lineLimit(1)
+                }
+
+                Text(phoneLine)
+                    .font(.caption2.monospaced().bold())
+                    .foregroundStyle(accent.opacity(0.95))
+                    .lineLimit(1)
+
+                if !resolvedStatus.isEmpty {
+                    Text("$ \(resolvedStatus)")
+                        .font(.caption2.monospaced())
+                        .foregroundStyle(theme.textColor().opacity(0.88))
+                        .lineLimit(1)
+                }
+
+                HStack(spacing: 3) {
+                    ForEach(0..<palette.count, id: \.self) { i in
+                        RoundedRectangle(cornerRadius: 2, style: .continuous)
+                            .fill(theme == .native ? palette[i] : accent.opacity(0.25 + Double(i) * 0.09))
+                            .frame(width: 11, height: 5)
+                    }
+                }
+                .padding(.top, 2)
+            }
+
+            Spacer(minLength: 0)
+        }
+        .padding(16)
+        .background(Color.black.opacity(0.72), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 26, style: .continuous)
+                .stroke(
+                    LinearGradient(
+                        colors: [accent.opacity(0.65), Color.white.opacity(0.10)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 1.2
+                )
+        )
+        .shadow(color: accent.opacity(0.16), radius: 22, x: 0, y: 10)
+    }
+
+    // MARK: - Sections
+
+    private var mascotSection: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
+                    Label(
+                        customImageData == nil ? "Своя картинка" : "Заменить",
+                        systemImage: "photo.badge.plus"
+                    )
+                    .font(.caption.monospaced().bold())
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .liquidGlass(cornerRadius: 16, accent: accent)
+                }
+
+                if customImageData != nil {
+                    Button(role: .destructive) {
+                        customImageData = nil
+                        selectedPhotoItem = nil
+                        pushUpdateIfActive()
+                    } label: {
+                        Image(systemName: "trash")
+                            .font(.subheadline.bold())
+                            .foregroundStyle(.red)
+                            .frame(width: 46, height: 42)
+                            .liquidGlass(cornerRadius: 16, accent: .red)
+                    }
+                }
+            }
+
+            LazyVGrid(columns: columns, spacing: 10) {
+                ForEach(TuxMood.allCases) { mood in
+                    let isSelected = currentMood == mood && customImageData == nil
+                    let moodAccent = theme.accent(for: mood)
+                    Button {
+                        withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) {
+                            customImageData = nil
+                            selectedPhotoItem = nil
+                            customOS = ""
+                            customInit = ""
+                            setMood(mood, keepCustomImage: false)
+                        }
+                    } label: {
+                        VStack(spacing: 6) {
+                            TuxPixelView(mood: mood, size: 34)
+                            Text(mood.buttonLabel)
+                                .font(.caption2.bold())
+                                .foregroundStyle(isSelected ? .white : .white.opacity(0.82))
+                                .lineLimit(1)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                        .background(
+                            isSelected ? moodAccent.opacity(0.24) : Color.white.opacity(0.05),
+                            in: RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                .stroke(
+                                    isSelected ? moodAccent.opacity(0.85) : Color.white.opacity(0.10),
+                                    lineWidth: isSelected ? 1.4 : 0.8
+                                )
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private var terminalSection: some View {
+        VStack(spacing: 12) {
+            VStack(spacing: 10) {
+                Text("Формат вывода")
+                    .font(.caption.monospaced().bold())
+                    .foregroundStyle(.white.opacity(0.65))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                Picker("Режим", selection: $displayMode) {
+                    ForEach(DisplayMode.allCases) { m in Text(m.label).tag(m) }
+                }
+                .pickerStyle(.segmented)
+                .onChange(of: displayMode) { _, _ in pushUpdateIfActive() }
+
+                Text("Цветовая тема")
+                    .font(.caption.monospaced().bold())
+                    .foregroundStyle(.white.opacity(0.65))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 4)
+
+                Picker("Тема", selection: $theme) {
+                    ForEach(TerminalTheme.allCases) { t in Text(t.label).tag(t) }
+                }
+                .pickerStyle(.segmented)
+                .onChange(of: theme) { _, _ in pushUpdateIfActive() }
+            }
+            .padding(16)
+            .liquidGlass(cornerRadius: 24)
+
+            VStack(spacing: 10) {
+                fieldRow(prefix: "host:", placeholder: "yardg@iphone", text: $userHost)
+                HStack(spacing: 8) {
+                    fieldRow(prefix: "os:", placeholder: currentMood.title, text: $customOS)
+                    fieldRow(prefix: "init:", placeholder: currentMood.initSystem, text: $customInit)
+                }
+
+                HStack(spacing: 8) {
+                    Text("$")
+                        .font(.callout.monospaced().bold())
+                        .foregroundStyle(accent)
+                    TextField("статус (напр. I use Debian btw)", text: $customStatus)
+                        .font(.footnote.monospaced())
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                    if !customStatus.isEmpty {
+                        Button { customStatus = "" } label: {
+                            Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+            .padding(14)
+            .liquidGlass(cornerRadius: 24)
+        }
+    }
+
+    private var hardwareSection: some View {
+        let hw = PhoneStats.specs()
+        return VStack(spacing: 12) {
+            VStack(spacing: 0) {
+                specRow(label: "Устройство", value: hw.model)
+                Divider().background(Color.white.opacity(0.08))
+                specRow(label: "CPU", value: hw.cpu)
+                Divider().background(Color.white.opacity(0.08))
+                specRow(label: "GPU", value: hw.gpu)
+                Divider().background(Color.white.opacity(0.08))
+                specRow(label: "Экран", value: PhoneStats.screenInfo())
+                Divider().background(Color.white.opacity(0.08))
+                specRow(label: "ОЗУ", value: PhoneStats.ramUsage())
+                Divider().background(Color.white.opacity(0.08))
+                specRow(label: "Диск", value: PhoneStats.storageUsage())
+                Divider().background(Color.white.opacity(0.08))
+                specRow(label: "Локальный IP", value: PhoneStats.localIP())
+                Divider().background(Color.white.opacity(0.08))
+                specRow(label: "Аптайм", value: phoneUptime)
+                Divider().background(Color.white.opacity(0.08))
+                specRow(label: "Батарея", value: "\(PhoneStats.batteryPercent())%")
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 6)
+            .liquidGlass(cornerRadius: 24)
+
+            Button {
+                refreshStats()
+            } label: {
+                Label("Обновить телеметрию", systemImage: "arrow.clockwise")
+                    .font(.subheadline.monospaced().bold())
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 13)
+                    .background(accent.opacity(0.85), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .stroke(Color.white.opacity(0.28), lineWidth: 1)
+                    )
+            }
+        }
+    }
+
+    private var islandSection: some View {
+        VStack(spacing: 12) {
+            Button {
+                setMood(currentMood, keepCustomImage: customImageData != nil)
+            } label: {
+                Label(
+                    isIslandActive ? "Обновить Dynamic Island" : "Запустить на Dynamic Island",
+                    systemImage: isIslandActive ? "arrow.triangle.2.circlepath" : "play.fill"
+                )
+                .font(.subheadline.monospaced().bold())
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .background(accent.opacity(0.85), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(Color.white.opacity(0.30), lineWidth: 1)
+                )
+            }
+
+            Button {
+                toggleExpandedOnIsland()
+            } label: {
+                Label("Переключить блок железа на острове", systemImage: "chevron.up.chevron.down")
+                    .font(.caption.monospaced().bold())
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 13)
+                    .liquidGlass(cornerRadius: 18, accent: accent)
+            }
+            .disabled(!isIslandActive)
+            .opacity(isIslandActive ? 1 : 0.45)
+
+            Button(role: .destructive) {
+                stopActivity()
+            } label: {
+                Label("Убрать с островка", systemImage: "xmark.circle.fill")
+                    .font(.subheadline.monospaced().bold())
+                    .foregroundStyle(.red)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 13)
+                    .liquidGlass(cornerRadius: 18, accent: .red)
+            }
+        }
+    }
+
+    // MARK: - Floating Liquid Glass Slider
+
+    private var floatingCategorySlider: some View {
+        HStack(spacing: 4) {
+            ForEach(AppTab.allCases) { tab in
+                let isSelected = selectedTab == tab
+                Button {
+                    withAnimation(.spring(response: 0.34, dampingFraction: 0.78)) {
+                        selectedTab = tab
+                    }
+                } label: {
+                    VStack(spacing: 3) {
+                        Image(systemName: tab.icon)
+                            .font(.system(size: 15, weight: isSelected ? .bold : .medium))
+                        Text(tab.title)
+                            .font(.system(size: 10, weight: isSelected ? .bold : .medium))
+                    }
+                    .foregroundStyle(isSelected ? .white : .white.opacity(0.55))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .background {
+                        if isSelected {
+                            Capsule()
+                                .fill(accent.opacity(0.34))
+                                .overlay(
+                                    Capsule().stroke(Color.white.opacity(0.32), lineWidth: 0.8)
+                                )
+                                .matchedGeometryEffect(id: "activeTab", in: tabNamespace)
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(6)
+        .background(.ultraThinMaterial, in: Capsule())
+        .overlay(
+            Capsule().stroke(
+                LinearGradient(
+                    colors: [Color.white.opacity(0.38), Color.white.opacity(0.08)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                ),
+                lineWidth: 1
+            )
+        )
+        .shadow(color: .black.opacity(0.42), radius: 22, x: 0, y: 12)
+    }
+
+    // MARK: - Helpers
+
+    private func specRow(label: String, value: String) -> some View {
+        HStack {
+            Text(label)
+                .font(.caption.monospaced())
+                .foregroundStyle(.white.opacity(0.58))
+            Spacer()
+            Text(value)
+                .font(.caption.monospaced().bold())
+                .foregroundStyle(.white)
+                .lineLimit(1)
+        }
+        .padding(.vertical, 11)
     }
 
     private func fieldRow(prefix: String, placeholder: String, text: Binding<String>) -> some View {
@@ -282,8 +589,8 @@ struct ContentView: View {
                 .textInputAutocapitalization(.never)
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, 9)
-        .background(Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+        .padding(.vertical, 10)
+        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private func refreshStats() {
@@ -314,6 +621,33 @@ struct ContentView: View {
         setMood(currentMood, keepCustomImage: customImageData != nil)
     }
 
+    private func toggleExpandedOnIsland() {
+        guard let active = Activity<IslandAttributes>.activities.first else { return }
+        let s = active.content.state
+        let nextExpanded = !(s.isExpanded ?? false)
+        let newState = IslandAttributes.ContentState(
+            mood: s.mood,
+            statusText: s.statusText,
+            osName: s.osName,
+            initName: s.initName,
+            startedAt: s.startedAt,
+            userHost: s.userHost,
+            mode: s.mode,
+            theme: s.theme,
+            batteryPercent: PhoneStats.batteryPercent(),
+            customImageData: s.customImageData,
+            pcURL: PhoneStats.uptimeShort(),
+            pcLine: PhoneStats.summaryLine(),
+            isExpanded: nextExpanded
+        )
+        Task {
+            await active.update(ActivityContent(state: newState, staleDate: nil))
+            await MainActor.run {
+                statusMessage = nextExpanded ? "блок железа раскрыт" : "блок железа свёрнут"
+            }
+        }
+    }
+
     private func setMood(_ mood: TuxMood, keepCustomImage: Bool) {
         currentMood = mood
         isError = false
@@ -322,7 +656,7 @@ struct ContentView: View {
 
         guard ActivityAuthorizationInfo().areActivitiesEnabled else {
             isError = true
-            statusMessage = "Live Activities выключены в Настройках → IslandPet"
+            statusMessage = "Live Activities выключены в Настройках → UNIX Island"
             return
         }
 
