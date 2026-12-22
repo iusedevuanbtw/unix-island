@@ -12,6 +12,10 @@ targets:
       - Shared
     info:
       path: App/Info.plist
+      properties:
+        CFBundleDisplayName: IslandPet
+        NSSupportsLiveActivities: true
+        UILaunchScreen: {}
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.yardg.islandpet
@@ -30,6 +34,10 @@ targets:
       - Shared
     info:
       path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: IslandWidget
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.yardg.islandpet.widget
