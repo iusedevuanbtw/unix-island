@@ -63,6 +63,7 @@ enum TuxMood: String, Codable, CaseIterable, Identifiable {
         case .nixos:     return "NixOS"
         case .gentoo:    return "Gentoo"
         case .fedora:    return "Fedora"
+        case .macos:     return "macOS"
         }
     }
 
