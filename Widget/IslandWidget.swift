@@ -93,173 +93,138 @@ struct IslandWidgetLiveActivity: Widget {
                     ZStack {
                         Circle()
                             .fill(accent.opacity(0.32))
-                            .frame(width: 50, height: 50)
-                            .blur(radius: 10)
-                        MascotView(mood: s.mood, size: 44, customImageData: s.customImageData, theme: s.theme)
+                            .frame(width: 44, height: 44)
+                            .blur(radius: 8)
+                        MascotView(mood: s.mood, size: 38, customImageData: s.customImageData, theme: s.theme)
                     }
                     .padding(.leading, 4)
                     .padding(.top, 2)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    VStack(alignment: .trailing, spacing: 2) {
+                    VStack(alignment: .trailing, spacing: 1) {
                         Text(s.mood.shortTag)
-                            .font(.caption2.monospaced().bold())
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
+                            .font(.system(size: 10, weight: .bold, design: .monospaced))
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1.5)
                             .background(accent.opacity(0.22), in: Capsule())
                             .foregroundStyle(accent)
 
                         Text(s.startedAt, style: .timer)
-                            .font(.caption2.monospaced())
+                            .font(.system(size: 10, design: .monospaced))
                             .foregroundStyle(.gray)
                             .multilineTextAlignment(.trailing)
 
                         Text("\(s.batteryPercent)%")
-                            .font(.system(size: 10, design: .monospaced))
+                            .font(.system(size: 9.5, design: .monospaced))
                             .foregroundStyle(accent.opacity(0.85))
                     }
                     .padding(.trailing, 4)
                     .padding(.top, 2)
                 }
                 DynamicIslandExpandedRegion(.center) {
-                    VStack(alignment: .leading, spacing: 1.5) {
+                    VStack(alignment: .leading, spacing: 1) {
                         Text(s.userHost)
-                            .font(.caption.monospaced().bold())
+                            .font(.system(size: 11, weight: .bold, design: .monospaced))
                             .foregroundStyle(accent)
                             .lineLimit(1)
 
                         switch s.mode {
                         case .neofetch:
-                            HStack(spacing: 4) {
-                                Text("os:").foregroundStyle(accent)
-                                Text(s.osName).foregroundStyle(txt).lineLimit(1)
-                            }
-                            .font(.caption2.monospaced())
-                            HStack(spacing: 4) {
-                                Text("init:").foregroundStyle(accent)
-                                Text(s.initName).foregroundStyle(txt.opacity(0.85))
-                                Text("•").foregroundStyle(.gray)
-                                Text("pkg:").foregroundStyle(accent)
-                                Text(s.mood.pkgManager).foregroundStyle(txt.opacity(0.85))
-                            }
-                            .font(.caption2.monospaced())
-                            .lineLimit(1)
-
-                        case .fastfetch:
-                            Text("\(s.osName) [\(s.initName)/\(s.mood.pkgManager)]")
-                                .font(.caption2.monospaced())
+                            Text("os:\(s.osName) • init:\(s.initName)")
+                                .font(.system(size: 9.5, design: .monospaced))
                                 .foregroundStyle(txt)
                                 .lineLimit(1)
-
+                        case .fastfetch:
+                            Text("\(s.osName) [\(s.initName)/\(s.mood.pkgManager)]")
+                                .font(.system(size: 9.5, design: .monospaced))
+                                .foregroundStyle(txt)
+                                .lineLimit(1)
                         case .uname:
                             Text("Darwin \(s.osName) 24.0 arm64")
-                                .font(.caption2.monospaced())
+                                .font(.system(size: 9.5, design: .monospaced))
                                 .foregroundStyle(txt)
                                 .lineLimit(1)
                         }
 
                         if let pc = s.pcLine, !pc.isEmpty {
                             Text(pc)
-                                .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                                .font(.system(size: 9, weight: .semibold, design: .monospaced))
                                 .foregroundStyle(accent)
                                 .lineLimit(1)
                         }
                         if !s.statusText.isEmpty {
                             Text("$ \(s.statusText)")
-                                .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                                .font(.system(size: 9, weight: .bold, design: .monospaced))
                                 .foregroundStyle(txt.opacity(0.92))
                                 .lineLimit(1)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 4)
+                    .padding(.horizontal, 2)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    VStack(spacing: 4) {
-                        HStack(spacing: 6) {
+                    VStack(spacing: 3) {
+                        HStack(spacing: 5) {
                             Button(intent: CycleMoodIntent(direction: -1)) {
                                 Image(systemName: "chevron.left")
-                                    .font(.caption2.bold())
+                                    .font(.system(size: 9, weight: .bold))
                                     .foregroundStyle(accent)
-                                    .frame(width: 24, height: 20)
+                                    .frame(width: 24, height: 18)
                                     .background(accent.opacity(0.18), in: Capsule())
                             }
                             .buttonStyle(.plain)
 
-                            NeofetchColorBar(theme: s.theme, accent: accent, blockWidth: 9, blockHeight: 5)
+                            NeofetchColorBar(theme: s.theme, accent: accent, blockWidth: 8, blockHeight: 4.5)
 
                             Button(intent: ToggleExpandIntent()) {
                                 Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                                    .font(.caption2.bold())
+                                    .font(.system(size: 9, weight: .bold))
                                     .foregroundStyle(accent)
-                                    .frame(width: 24, height: 20)
+                                    .frame(width: 24, height: 18)
                                     .background(accent.opacity(0.18), in: Capsule())
                             }
                             .buttonStyle(.plain)
 
                             Button(intent: RefreshPCStatsIntent()) {
                                 Image(systemName: "arrow.clockwise")
-                                    .font(.caption2.bold())
+                                    .font(.system(size: 9, weight: .bold))
                                     .foregroundStyle(accent)
-                                    .frame(width: 24, height: 20)
+                                    .frame(width: 24, height: 18)
                                     .background(accent.opacity(0.18), in: Capsule())
                             }
                             .buttonStyle(.plain)
 
                             Button(intent: CycleMoodIntent(direction: 1)) {
                                 Image(systemName: "chevron.right")
-                                    .font(.caption2.bold())
+                                    .font(.system(size: 9, weight: .bold))
                                     .foregroundStyle(accent)
-                                    .frame(width: 24, height: 20)
+                                    .frame(width: 24, height: 18)
                                     .background(accent.opacity(0.18), in: Capsule())
                             }
                             .buttonStyle(.plain)
                         }
 
                         if expanded {
-                            VStack(alignment: .leading, spacing: 2) {
-                                HStack(spacing: 10) {
-                                    HStack(spacing: 3) {
-                                        Text("cpu:").foregroundStyle(accent)
-                                        Text(hw.cpu).foregroundStyle(txt)
-                                    }
+                            VStack(alignment: .leading, spacing: 1.5) {
+                                HStack {
+                                    Text("cpu:\(hw.cpu)").foregroundStyle(txt)
                                     Spacer(minLength: 4)
-                                    HStack(spacing: 3) {
-                                        Text("gpu:").foregroundStyle(accent)
-                                        Text(hw.gpu).foregroundStyle(txt)
-                                    }
+                                    Text("gpu:\(hw.gpu)").foregroundStyle(txt)
                                 }
-                                HStack(spacing: 10) {
-                                    HStack(spacing: 3) {
-                                        Text("dev:").foregroundStyle(accent)
-                                        Text(hw.model).foregroundStyle(txt.opacity(0.9))
-                                    }
+                                HStack {
+                                    Text(hw.model).foregroundStyle(txt.opacity(0.9))
                                     Spacer(minLength: 4)
-                                    HStack(spacing: 3) {
-                                        Text("scr:").foregroundStyle(accent)
-                                        Text(PhoneStats.screenInfo()).foregroundStyle(txt.opacity(0.85))
-                                    }
-                                }
-                                HStack(spacing: 10) {
-                                    HStack(spacing: 3) {
-                                        Text("dsk:").foregroundStyle(accent)
-                                        Text(PhoneStats.storageUsage()).foregroundStyle(txt.opacity(0.85))
-                                    }
-                                    Spacer(minLength: 4)
-                                    HStack(spacing: 3) {
-                                        Text("up:").foregroundStyle(accent)
-                                        Text(s.pcURL ?? PhoneStats.uptimeShort()).foregroundStyle(txt.opacity(0.85))
-                                    }
+                                    Text("dsk:\(PhoneStats.storageUsage())").foregroundStyle(accent)
+                                    Text("up:\(s.pcURL ?? PhoneStats.uptimeShort())").foregroundStyle(txt.opacity(0.85))
                                 }
                             }
-                            .font(.system(size: 9.5, design: .monospaced))
+                            .font(.system(size: 8.5, design: .monospaced))
                             .lineLimit(1)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 3)
-                            .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
+                            .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 7))
                         }
                     }
-                    .padding(.top, 1)
                 }
             } compactLeading: {
                 ZStack {
