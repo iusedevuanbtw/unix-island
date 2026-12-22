@@ -168,7 +168,47 @@ struct IslandWidgetLiveActivity: Widget {
                     .padding(.horizontal, 4)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    VStack(spacing: 5) {
+                    VStack(spacing: 4) {
+                        HStack(spacing: 6) {
+                            Button(intent: CycleMoodIntent(direction: -1)) {
+                                Image(systemName: "chevron.left")
+                                    .font(.caption2.bold())
+                                    .foregroundStyle(accent)
+                                    .frame(width: 24, height: 20)
+                                    .background(accent.opacity(0.18), in: Capsule())
+                            }
+                            .buttonStyle(.plain)
+
+                            NeofetchColorBar(theme: s.theme, accent: accent, blockWidth: 9, blockHeight: 5)
+
+                            Button(intent: ToggleExpandIntent()) {
+                                Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                                    .font(.caption2.bold())
+                                    .foregroundStyle(accent)
+                                    .frame(width: 24, height: 20)
+                                    .background(accent.opacity(0.18), in: Capsule())
+                            }
+                            .buttonStyle(.plain)
+
+                            Button(intent: RefreshPCStatsIntent()) {
+                                Image(systemName: "arrow.clockwise")
+                                    .font(.caption2.bold())
+                                    .foregroundStyle(accent)
+                                    .frame(width: 24, height: 20)
+                                    .background(accent.opacity(0.18), in: Capsule())
+                            }
+                            .buttonStyle(.plain)
+
+                            Button(intent: CycleMoodIntent(direction: 1)) {
+                                Image(systemName: "chevron.right")
+                                    .font(.caption2.bold())
+                                    .foregroundStyle(accent)
+                                    .frame(width: 24, height: 20)
+                                    .background(accent.opacity(0.18), in: Capsule())
+                            }
+                            .buttonStyle(.plain)
+                        }
+
                         if expanded {
                             VStack(alignment: .leading, spacing: 2) {
                                 HStack(spacing: 10) {
@@ -208,51 +248,11 @@ struct IslandWidgetLiveActivity: Widget {
                             .font(.system(size: 9.5, design: .monospaced))
                             .lineLimit(1)
                             .padding(.horizontal, 8)
-                            .padding(.vertical, 4)
+                            .padding(.vertical, 3)
                             .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
                         }
-
-                        HStack(spacing: 6) {
-                            Button(intent: CycleMoodIntent(direction: -1)) {
-                                Image(systemName: "chevron.left")
-                                    .font(.caption2.bold())
-                                    .foregroundStyle(accent)
-                                    .frame(width: 24, height: 22)
-                                    .background(accent.opacity(0.18), in: Capsule())
-                            }
-                            .buttonStyle(.plain)
-
-                            NeofetchColorBar(theme: s.theme, accent: accent, blockWidth: 9, blockHeight: 5)
-
-                            Button(intent: ToggleExpandIntent()) {
-                                Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                                    .font(.caption2.bold())
-                                    .foregroundStyle(accent)
-                                    .frame(width: 24, height: 22)
-                                    .background(accent.opacity(0.18), in: Capsule())
-                            }
-                            .buttonStyle(.plain)
-
-                            Button(intent: RefreshPCStatsIntent()) {
-                                Image(systemName: "arrow.clockwise")
-                                    .font(.caption2.bold())
-                                    .foregroundStyle(accent)
-                                    .frame(width: 24, height: 22)
-                                    .background(accent.opacity(0.18), in: Capsule())
-                            }
-                            .buttonStyle(.plain)
-
-                            Button(intent: CycleMoodIntent(direction: 1)) {
-                                Image(systemName: "chevron.right")
-                                    .font(.caption2.bold())
-                                    .foregroundStyle(accent)
-                                    .frame(width: 24, height: 22)
-                                    .background(accent.opacity(0.18), in: Capsule())
-                            }
-                            .buttonStyle(.plain)
-                        }
                     }
-                    .padding(.top, 2)
+                    .padding(.top, 1)
                 }
             } compactLeading: {
                 ZStack {
