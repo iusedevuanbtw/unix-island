@@ -17,8 +17,8 @@ private let neofetchPalette: [Color] = [
 private struct NeofetchColorBar: View {
     let theme: TerminalTheme
     let accent: Color
-    var blockWidth: CGFloat = 12
-    var blockHeight: CGFloat = 6
+    var blockWidth: CGFloat = 10
+    var blockHeight: CGFloat = 5
 
     var body: some View {
         HStack(spacing: 3) {
@@ -51,8 +51,8 @@ struct IslandWidgetLiveActivity: Widget {
                     Text(s.userHost)
                         .font(.caption.monospaced().bold())
                         .foregroundStyle(accent)
-                    Text(s.statusText.isEmpty ? s.osName : "$ \(s.statusText)")
-                        .font(.subheadline.monospaced().bold())
+                    Text(s.pcLine ?? (s.statusText.isEmpty ? s.osName : "$ \(s.statusText)"))
+                        .font(.caption2.monospaced().bold())
                         .foregroundStyle(txt)
                         .lineLimit(1)
                     NeofetchColorBar(theme: s.theme, accent: accent, blockWidth: 10, blockHeight: 5)
@@ -136,33 +136,29 @@ struct IslandWidgetLiveActivity: Widget {
                             }
                             .font(.caption2.monospaced())
                             .lineLimit(1)
-                            if !s.statusText.isEmpty {
-                                Text("$ \(s.statusText)")
-                                    .font(.caption2.monospaced().bold())
-                                    .foregroundStyle(accent.opacity(0.95))
-                                    .lineLimit(1)
-                            }
 
                         case .fastfetch:
                             Text("\(s.osName) [\(s.initName)/\(s.mood.pkgManager)]")
                                 .font(.caption2.monospaced())
                                 .foregroundStyle(txt)
                                 .lineLimit(1)
-                            if !s.statusText.isEmpty {
-                                Text("$ \(s.statusText)")
-                                    .font(.caption2.monospaced())
-                                    .foregroundStyle(txt.opacity(0.85))
-                                    .lineLimit(1)
-                            }
 
                         case .uname:
                             Text("Darwin \(s.osName) 24.0 arm64")
                                 .font(.caption2.monospaced())
                                 .foregroundStyle(txt)
                                 .lineLimit(1)
-                            Text(s.statusText.isEmpty ? "bat:\(s.batteryPercent)%" : "$ \(s.statusText) • bat:\(s.batteryPercent)%")
-                                .font(.caption2.monospaced())
-                                .foregroundStyle(txt.opacity(0.85))
+                        }
+
+                        if let pc = s.pcLine, !pc.isEmpty {
+                            Text(pc)
+                                .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                                .foregroundStyle(accent)
+                                .lineLimit(1)
+                        } else if !s.statusText.isEmpty {
+                            Text("$ \(s.statusText)")
+                                .font(.caption2.monospaced().bold())
+                                .foregroundStyle(accent.opacity(0.95))
                                 .lineLimit(1)
                         }
                     }
@@ -170,23 +166,32 @@ struct IslandWidgetLiveActivity: Widget {
                     .padding(.horizontal, 4)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    HStack(spacing: 12) {
+                    HStack(spacing: 8) {
                         Button(intent: CycleMoodIntent(direction: -1)) {
                             Image(systemName: "chevron.left")
                                 .font(.caption.bold())
                                 .foregroundStyle(accent)
-                                .frame(width: 28, height: 22)
+                                .frame(width: 26, height: 22)
                                 .background(accent.opacity(0.18), in: Capsule())
                         }
                         .buttonStyle(.plain)
 
-                        NeofetchColorBar(theme: s.theme, accent: accent, blockWidth: 14, blockHeight: 6)
+                        NeofetchColorBar(theme: s.theme, accent: accent, blockWidth: 11, blockHeight: 5)
+
+                        Button(intent: RefreshPCStatsIntent()) {
+                            Image(systemName: "arrow.clockwise")
+                                .font(.caption2.bold())
+                                .foregroundStyle(accent)
+                                .frame(width: 26, height: 22)
+                                .background(accent.opacity(0.18), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
 
                         Button(intent: CycleMoodIntent(direction: 1)) {
                             Image(systemName: "chevron.right")
                                 .font(.caption.bold())
                                 .foregroundStyle(accent)
-                                .frame(width: 28, height: 22)
+                                .frame(width: 26, height: 22)
                                 .background(accent.opacity(0.18), in: Capsule())
                         }
                         .buttonStyle(.plain)

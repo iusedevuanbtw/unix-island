@@ -193,6 +193,8 @@ struct IslandAttributes: ActivityAttributes {
         var theme: TerminalTheme
         var batteryPercent: Int
         var customImageData: Data?
+        var pcURL: String?
+        var pcLine: String?
     }
 
     var petName: String

@@ -9,6 +9,8 @@ struct ContentView: View {
     @State private var customOS: String = ""
     @State private var customInit: String = ""
     @State private var userHost: String = "yardg@iphone"
+    @State private var pcURL: String = "http://192.168.0.84:8765"
+    @State private var pcLine: String = ""
     @State private var displayMode: DisplayMode = .neofetch
     @State private var theme: TerminalTheme = .native
     @State private var selectedPhotoItem: PhotosPickerItem?
@@ -54,7 +56,7 @@ struct ContentView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 14) {
-                    // Превью в стиле терминала
+                    // Превью
                     HStack(spacing: 14) {
                         ZStack {
                             Circle()
@@ -86,6 +88,12 @@ struct ContentView: View {
                                     .font(.caption2.monospaced())
                                     .foregroundStyle(theme.textColor().opacity(0.85))
                             }
+                            if !pcLine.isEmpty {
+                                Text(pcLine)
+                                    .font(.caption2.monospaced())
+                                    .foregroundStyle(accent.opacity(0.95))
+                                    .lineLimit(1)
+                            }
                             if !resolvedStatus.isEmpty {
                                 Text("$ \(resolvedStatus)")
                                     .font(.caption2.monospaced().bold())
@@ -111,35 +119,43 @@ struct ContentView: View {
                             .stroke(accent.opacity(0.55), lineWidth: 1.5)
                     )
 
-                    // Переключатели режима и темы
+                    // Режим и тема
                     VStack(spacing: 8) {
                         Picker("Режим", selection: $displayMode) {
-                            ForEach(DisplayMode.allCases) { m in
-                                Text(m.label).tag(m)
-                            }
+                            ForEach(DisplayMode.allCases) { m in Text(m.label).tag(m) }
                         }
                         .pickerStyle(.segmented)
                         .onChange(of: displayMode) { _, _ in pushUpdateIfActive() }
 
                         Picker("Тема", selection: $theme) {
-                            ForEach(TerminalTheme.allCases) { t in
-                                Text(t.label).tag(t)
-                            }
+                            ForEach(TerminalTheme.allCases) { t in Text(t.label).tag(t) }
                         }
                         .pickerStyle(.segmented)
                         .onChange(of: theme) { _, _ in pushUpdateIfActive() }
                     }
 
-                    // host
+                    // PC agent URL + кнопка pull
+                    HStack(spacing: 8) {
+                        fieldRow(prefix: "pc:", placeholder: "http://192.168.0.84:8765", text: $pcURL)
+                        Button {
+                            pullPCStats()
+                        } label: {
+                            Image(systemName: "arrow.clockwise")
+                                .font(.caption.bold())
+                                .padding(.vertical, 10)
+                                .padding(.horizontal, 12)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(accent)
+                    }
+
                     fieldRow(prefix: "host:", placeholder: "yardg@iphone", text: $userHost)
 
-                    // os + init в одну строку
                     HStack(spacing: 8) {
                         fieldRow(prefix: "os:", placeholder: currentMood.title, text: $customOS)
                         fieldRow(prefix: "init:", placeholder: currentMood.initSystem, text: $customInit)
                     }
 
-                    // $ статус
                     HStack(spacing: 8) {
                         Text("$")
                             .font(.callout.monospaced().bold())
@@ -149,9 +165,7 @@ struct ContentView: View {
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
                         if !customStatus.isEmpty {
-                            Button {
-                                customStatus = ""
-                            } label: {
+                            Button { customStatus = "" } label: {
                                 Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
                             }
                         }
@@ -160,7 +174,6 @@ struct ContentView: View {
                     .padding(.vertical, 9)
                     .background(Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
 
-                    // Загрузка своей картинки
                     HStack(spacing: 10) {
                         PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
                             Label(
@@ -194,13 +207,8 @@ struct ContentView: View {
                                let compressed = compressForActivity(raw) {
                                 await MainActor.run {
                                     customImageData = compressed
-                                    statusMessage = "картинка сжата до \(compressed.count)B (лимит ~4KB)"
+                                    statusMessage = "картинка сжата до \(compressed.count)B"
                                     setMood(currentMood, keepCustomImage: true)
-                                }
-                            } else {
-                                await MainActor.run {
-                                    isError = true
-                                    statusMessage = "не удалось сжать картинку"
                                 }
                             }
                         }
@@ -265,6 +273,7 @@ struct ContentView: View {
             .onChange(of: customOS)     { _, _ in pushUpdateIfActive() }
             .onChange(of: customInit)   { _, _ in pushUpdateIfActive() }
             .onChange(of: userHost)     { _, _ in pushUpdateIfActive() }
+            .onChange(of: pcURL)        { _, _ in pushUpdateIfActive() }
         }
     }
 
@@ -281,6 +290,25 @@ struct ContentView: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
         .background(Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    private func pullPCStats() {
+        statusMessage = "стучусь на \(pcURL)..."
+        isError = false
+        Task {
+            if let line = await PCStatsFetcher.fetch(from: pcURL) {
+                await MainActor.run {
+                    pcLine = line
+                    statusMessage = "pc ok → \(line)"
+                    pushUpdateIfActive()
+                }
+            } else {
+                await MainActor.run {
+                    isError = true
+                    statusMessage = "не достучался до \(pcURL) (запущен pc_stats.py?)"
+                }
+            }
+        }
     }
 
     private func currentBattery() -> Int {
@@ -319,7 +347,6 @@ struct ContentView: View {
             return
         }
 
-        let imgData = keepCustomImage ? customImageData : nil
         let state = IslandAttributes.ContentState(
             mood: mood,
             statusText: resolvedStatus,
@@ -330,7 +357,9 @@ struct ContentView: View {
             mode: displayMode,
             theme: theme,
             batteryPercent: currentBattery(),
-            customImageData: imgData
+            customImageData: keepCustomImage ? customImageData : nil,
+            pcURL: pcURL.trimmingCharacters(in: .whitespacesAndNewlines),
+            pcLine: pcLine.isEmpty ? nil : pcLine
         )
 
         if let active = Activity<IslandAttributes>.activities.first {
