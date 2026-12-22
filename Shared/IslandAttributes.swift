@@ -2,20 +2,8 @@ import ActivityKit
 import SwiftUI
 
 enum TuxMood: String, Codable, CaseIterable, Identifiable {
-    case tux
-    case beastie
-    case puffy
-    case glenda
-    case voidLinux
-    case devuan
-    case arch
-    case artix
-    case debian
-    case alpine
-    case slackware
-    case nixos
-    case gentoo
-    case fedora
+    case tux, beastie, puffy, glenda, voidLinux, devuan, arch, artix
+    case debian, alpine, slackware, nixos, gentoo, fedora
 
     var id: String { rawValue }
 
@@ -153,11 +141,56 @@ enum TuxMood: String, Codable, CaseIterable, Identifiable {
     }
 }
 
+enum DisplayMode: String, Codable, CaseIterable, Identifiable {
+    case neofetch, fastfetch, uname
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .neofetch:  return "neofetch"
+        case .fastfetch: return "fastfetch"
+        case .uname:     return "uname -a"
+        }
+    }
+}
+
+enum TerminalTheme: String, Codable, CaseIterable, Identifiable {
+    case native, crtGreen, amber
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .native:   return "native"
+        case .crtGreen: return "CRT green"
+        case .amber:    return "amber"
+        }
+    }
+
+    func accent(for mood: TuxMood) -> Color {
+        switch self {
+        case .native:   return mood.tintColor
+        case .crtGreen: return Color(red: 0.20, green: 0.96, blue: 0.35)
+        case .amber:    return Color(red: 1.00, green: 0.70, blue: 0.12)
+        }
+    }
+
+    func textColor() -> Color {
+        switch self {
+        case .native:   return .white
+        case .crtGreen: return Color(red: 0.72, green: 1.00, blue: 0.78)
+        case .amber:    return Color(red: 1.00, green: 0.88, blue: 0.62)
+        }
+    }
+}
+
 struct IslandAttributes: ActivityAttributes {
     public struct ContentState: Codable, Hashable {
         var mood: TuxMood
         var statusText: String
         var startedAt: Date
+        var userHost: String
+        var mode: DisplayMode
+        var theme: TerminalTheme
+        var batteryPercent: Int
+        var customImageData: Data?
     }
 
     var petName: String

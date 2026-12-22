@@ -1,4 +1,5 @@
 import ActivityKit
+import AppIntents
 import SwiftUI
 import WidgetKit
 
@@ -14,6 +15,8 @@ private let neofetchPalette: [Color] = [
 ]
 
 private struct NeofetchColorBar: View {
+    let theme: TerminalTheme
+    let accent: Color
     var blockWidth: CGFloat = 12
     var blockHeight: CGFloat = 6
 
@@ -21,7 +24,7 @@ private struct NeofetchColorBar: View {
         HStack(spacing: 3) {
             ForEach(0..<neofetchPalette.count, id: \.self) { i in
                 RoundedRectangle(cornerRadius: 1.5)
-                    .fill(neofetchPalette[i])
+                    .fill(theme == .native ? neofetchPalette[i] : accent.opacity(0.25 + Double(i) * 0.09))
                     .frame(width: blockWidth, height: blockHeight)
             }
         }
@@ -31,123 +34,182 @@ private struct NeofetchColorBar: View {
 struct IslandWidgetLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: IslandAttributes.self) { context in
-            HStack(spacing: 14) {
+            let s = context.state
+            let accent = s.theme.accent(for: s.mood)
+            let txt = s.theme.textColor()
+
+            HStack(spacing: 12) {
                 ZStack {
                     Circle()
-                        .fill(context.state.mood.tintColor.opacity(0.32))
-                        .frame(width: 50, height: 50)
+                        .fill(accent.opacity(0.32))
+                        .frame(width: 48, height: 48)
                         .blur(radius: 10)
-                    TuxPixelView(mood: context.state.mood, size: 42)
+                    MascotView(mood: s.mood, size: 42, customImageData: s.customImageData, theme: s.theme)
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("yardg@iphone")
+                    Text(s.userHost)
                         .font(.caption.monospaced().bold())
-                        .foregroundStyle(context.state.mood.tintColor)
-                    Text(context.state.statusText)
-                        .font(.subheadline.monospaced().bold())
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                    NeofetchColorBar(blockWidth: 10, blockHeight: 5)
+                        .foregroundStyle(accent)
+                    if s.mode == .uname {
+                        Text("Darwin \(s.mood.shortTag) arm64 bat:\(s.batteryPercent)%")
+                            .font(.caption2.monospaced())
+                            .foregroundStyle(txt)
+                            .lineLimit(1)
+                    } else {
+                        Text(s.statusText)
+                            .font(.subheadline.monospaced().bold())
+                            .foregroundStyle(txt)
+                            .lineLimit(1)
+                    }
+                    NeofetchColorBar(theme: s.theme, accent: accent, blockWidth: 10, blockHeight: 5)
                         .padding(.top, 2)
                 }
 
                 Spacer()
 
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text(context.state.mood.initSystem)
+                    Text("bat: \(s.batteryPercent)%")
                         .font(.caption2.monospaced())
                         .foregroundStyle(.gray)
-                    Text(context.state.startedAt, style: .timer)
+                    Text(s.startedAt, style: .timer)
                         .font(.caption.monospaced().bold())
-                        .foregroundStyle(.white.opacity(0.9))
+                        .foregroundStyle(txt.opacity(0.9))
                         .multilineTextAlignment(.trailing)
                 }
             }
             .padding()
-            .activityBackgroundTint(Color.black.opacity(0.92))
+            .activityBackgroundTint(Color.black.opacity(0.94))
             .activitySystemActionForegroundColor(.white)
 
         } dynamicIsland: { context in
-            DynamicIsland {
+            let s = context.state
+            let accent = s.theme.accent(for: s.mood)
+            let txt = s.theme.textColor()
+
+            return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     ZStack {
                         Circle()
-                            .fill(context.state.mood.tintColor.opacity(0.32))
+                            .fill(accent.opacity(0.32))
                             .frame(width: 54, height: 54)
                             .blur(radius: 10)
-                        TuxPixelView(mood: context.state.mood, size: 48)
+                        MascotView(mood: s.mood, size: 48, customImageData: s.customImageData, theme: s.theme)
                     }
                     .padding(.leading, 4)
                     .padding(.top, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     VStack(alignment: .trailing, spacing: 2) {
-                        Text(context.state.mood.shortTag)
+                        Text(s.mood.shortTag)
                             .font(.caption2.monospaced().bold())
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
-                            .background(
-                                context.state.mood.tintColor.opacity(0.22),
-                                in: Capsule()
-                            )
-                            .foregroundStyle(context.state.mood.tintColor)
+                            .background(accent.opacity(0.22), in: Capsule())
+                            .foregroundStyle(accent)
 
-                        Text(context.state.startedAt, style: .timer)
+                        Text(s.startedAt, style: .timer)
                             .font(.caption2.monospaced())
                             .foregroundStyle(.gray)
                             .multilineTextAlignment(.trailing)
+
+                        Text("\(s.batteryPercent)%")
+                            .font(.system(size: 10, design: .monospaced))
+                            .foregroundStyle(accent.opacity(0.85))
                     }
                     .padding(.trailing, 4)
                     .padding(.top, 4)
                 }
                 DynamicIslandExpandedRegion(.center) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("yardg@iphone")
+                        Text(s.userHost)
                             .font(.caption.monospaced().bold())
-                            .foregroundStyle(context.state.mood.tintColor)
-                        HStack(spacing: 4) {
-                            Text("os:").foregroundStyle(context.state.mood.tintColor)
-                            Text(context.state.statusText)
-                                .foregroundStyle(.white)
+                            .foregroundStyle(accent)
+                            .lineLimit(1)
+
+                        switch s.mode {
+                        case .neofetch:
+                            HStack(spacing: 4) {
+                                Text("os:").foregroundStyle(accent)
+                                Text(s.statusText).foregroundStyle(txt).lineLimit(1)
+                            }
+                            .font(.caption2.monospaced())
+                            HStack(spacing: 4) {
+                                Text("init:").foregroundStyle(accent)
+                                Text(s.mood.initSystem).foregroundStyle(txt.opacity(0.85))
+                                Text("•").foregroundStyle(.gray)
+                                Text("pkg:").foregroundStyle(accent)
+                                Text(s.mood.pkgManager).foregroundStyle(txt.opacity(0.85))
+                            }
+                            .font(.caption2.monospaced())
+                            .lineLimit(1)
+
+                        case .fastfetch:
+                            Text("\(s.mood.title) [\(s.mood.initSystem)/\(s.mood.pkgManager)]")
+                                .font(.caption2.monospaced())
+                                .foregroundStyle(txt)
+                                .lineLimit(1)
+                            Text("status: \(s.statusText)")
+                                .font(.caption2.monospaced())
+                                .foregroundStyle(txt.opacity(0.8))
+                                .lineLimit(1)
+
+                        case .uname:
+                            Text("Darwin \(s.mood.shortTag) 24.0 arm64")
+                                .font(.caption2.monospaced())
+                                .foregroundStyle(txt)
+                                .lineLimit(1)
+                            Text("\(s.statusText) • bat:\(s.batteryPercent)%")
+                                .font(.caption2.monospaced())
+                                .foregroundStyle(txt.opacity(0.8))
                                 .lineLimit(1)
                         }
-                        .font(.caption2.monospaced())
-                        HStack(spacing: 4) {
-                            Text("init:").foregroundStyle(context.state.mood.tintColor)
-                            Text(context.state.mood.initSystem).foregroundStyle(.white.opacity(0.85))
-                            Text("•").foregroundStyle(.gray)
-                            Text("pkg:").foregroundStyle(context.state.mood.tintColor)
-                            Text(context.state.mood.pkgManager).foregroundStyle(.white.opacity(0.85))
-                        }
-                        .font(.caption2.monospaced())
-                        .lineLimit(1)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 4)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    NeofetchColorBar(blockWidth: 16, blockHeight: 6)
-                        .padding(.top, 2)
+                    HStack(spacing: 12) {
+                        Button(intent: CycleMoodIntent(direction: -1)) {
+                            Image(systemName: "chevron.left")
+                                .font(.caption.bold())
+                                .foregroundStyle(accent)
+                                .frame(width: 28, height: 22)
+                                .background(accent.opacity(0.18), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+
+                        NeofetchColorBar(theme: s.theme, accent: accent, blockWidth: 14, blockHeight: 6)
+
+                        Button(intent: CycleMoodIntent(direction: 1)) {
+                            Image(systemName: "chevron.right")
+                                .font(.caption.bold())
+                                .foregroundStyle(accent)
+                                .frame(width: 28, height: 22)
+                                .background(accent.opacity(0.18), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.top, 2)
                 }
             } compactLeading: {
                 ZStack {
                     Circle()
-                        .fill(context.state.mood.tintColor.opacity(0.28))
+                        .fill(accent.opacity(0.28))
                         .frame(width: 24, height: 24)
                         .blur(radius: 4)
-                    TuxPixelView(mood: context.state.mood, size: 22)
+                    MascotView(mood: s.mood, size: 22, customImageData: s.customImageData, theme: s.theme)
                 }
                 .padding(.leading, 2)
             } compactTrailing: {
-                Text(context.state.mood.shortTag)
+                Text(s.mood.shortTag)
                     .font(.system(size: 11, weight: .bold, design: .monospaced))
-                    .foregroundStyle(context.state.mood.tintColor)
+                    .foregroundStyle(accent)
                     .padding(.trailing, 3)
             } minimal: {
-                TuxPixelView(mood: context.state.mood, size: 18)
+                MascotView(mood: s.mood, size: 18, customImageData: s.customImageData, theme: s.theme)
             }
-            .keylineTint(context.state.mood.tintColor)
+            .keylineTint(accent)
         }
     }
 }
