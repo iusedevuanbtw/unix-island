@@ -4,3 +4,5 @@ dist-tux/
 *.ipa
 *.p12
 images.jpeg
+build/
+.DS_Store
