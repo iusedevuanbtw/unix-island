@@ -359,8 +359,15 @@ struct ContentView: View {
                     .padding(.horizontal, 16)
                     .padding(.bottom, 12)
             }
+            .ignoresSafeArea(.keyboard, edges: .bottom)
         }
         .preferredColorScheme(.dark)
+        .onTapGesture {
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        }
+        .onChange(of: selectedTab) { _, _ in
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        }
         .onChange(of: customStatus) { _, _ in pushUpdateIfActive() }
         .onChange(of: customOS)     { _, _ in pushUpdateIfActive() }
         .onChange(of: customInit)   { _, _ in pushUpdateIfActive() }
