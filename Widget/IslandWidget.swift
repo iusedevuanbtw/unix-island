@@ -206,7 +206,8 @@ struct IslandWidgetLiveActivity: Widget {
                             .buttonStyle(.plain)
                         }
 
-                        VStack(alignment: .leading, spacing: 1.5) {
+                        if expanded {
+                            VStack(alignment: .leading, spacing: 1.5) {
                                 HStack {
                                     Text("cpu:\(hw.cpu)").foregroundStyle(txt)
                                     Spacer(minLength: 4)
@@ -224,12 +225,9 @@ struct IslandWidgetLiveActivity: Widget {
                             .padding(.horizontal, 8)
                             .padding(.vertical, 3)
                             .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 7))
-                            .opacity(expanded ? 1 : 0)
-                            .offset(y: expanded ? 0 : -6)
-                            .frame(height: expanded ? 30 : 0, alignment: .top)
-                            .clipped()
+                            .transition(.opacity)
+                        }
                     }
-                    .animation(.easeInOut(duration: 0.28), value: expanded)
                 }
             } compactLeading: {
                 ZStack {
