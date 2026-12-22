@@ -3,6 +3,56 @@ import Foundation
 import UIKit
 
 enum PhoneStats {
+    static func modelIdentifier() -> String {
+        var sys = utsname()
+        uname(&sys)
+        return withUnsafePointer(to: &sys.machine) {
+            $0.withMemoryRebound(to: CChar.self, capacity: 1) {
+                String(cString: $0)
+            }
+        }
+    }
+
+    static func specs() -> (model: String, cpu: String, gpu: String) {
+        switch modelIdentifier() {
+        case "iPhone15,2": return ("iPhone 14 Pro", "A16 Bionic (6c)", "Apple GPU (5c)")
+        case "iPhone15,3": return ("iPhone 14 Pro Max", "A16 Bionic (6c)", "Apple GPU (5c)")
+        case "iPhone14,7": return ("iPhone 14", "A15 Bionic (6c)", "Apple GPU (5c)")
+        case "iPhone14,8": return ("iPhone 14 Plus", "A15 Bionic (6c)", "Apple GPU (5c)")
+        case "iPhone15,4": return ("iPhone 15", "A16 Bionic (6c)", "Apple GPU (5c)")
+        case "iPhone15,5": return ("iPhone 15 Plus", "A16 Bionic (6c)", "Apple GPU (5c)")
+        case "iPhone16,1": return ("iPhone 15 Pro", "A17 Pro (6c)", "Apple GPU (6c)")
+        case "iPhone16,2": return ("iPhone 15 Pro Max", "A17 Pro (6c)", "Apple GPU (6c)")
+        case "iPhone17,1": return ("iPhone 16 Pro", "A18 Pro (6c)", "Apple GPU (6c)")
+        case "iPhone17,2": return ("iPhone 16 Pro Max", "A18 Pro (6c)", "Apple GPU (6c)")
+        default:
+            let cores = ProcessInfo.processInfo.processorCount
+            return (modelIdentifier(), "ARM64 (\(cores)c)", "Apple GPU")
+        }
+    }
+
+    static func storageUsage() -> String {
+        let url = URL(fileURLWithPath: NSHomeDirectory())
+        guard let vals = try? url.resourceValues(forKeys: [
+            .volumeTotalCapacityKey,
+            .volumeAvailableCapacityForImportantUsageKey
+        ]),
+        let total = vals.volumeTotalCapacity,
+        let free = vals.volumeAvailableCapacityForImportantUsage else {
+            return "n/a"
+        }
+        let totalG = Double(total) / 1_000_000_000
+        let usedG = Double(total - Int(free)) / 1_000_000_000
+        return String(format: "%.0f/%.0fG", usedG, totalG)
+    }
+
+    static func screenInfo() -> String {
+        let s = UIScreen.main
+        let w = Int(s.nativeBounds.width)
+        let h = Int(s.nativeBounds.height)
+        return "\(w)x\(h)@\(s.maximumFramesPerSecond)Hz"
+    }
+
     static func localIP() -> String {
         var address = "no-ip"
         var ifaddr: UnsafeMutablePointer<ifaddrs>?

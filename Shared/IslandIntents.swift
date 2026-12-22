@@ -34,7 +34,8 @@ struct CycleMoodIntent: LiveActivityIntent {
             batteryPercent: PhoneStats.batteryPercent(),
             customImageData: nil,
             pcURL: PhoneStats.uptimeShort(),
-            pcLine: PhoneStats.summaryLine()
+            pcLine: PhoneStats.summaryLine(),
+            isExpanded: s.isExpanded
         )
         await active.update(ActivityContent(state: newState, staleDate: nil))
         return .result()
@@ -64,7 +65,40 @@ struct RefreshPCStatsIntent: LiveActivityIntent {
             batteryPercent: PhoneStats.batteryPercent(),
             customImageData: s.customImageData,
             pcURL: PhoneStats.uptimeShort(),
-            pcLine: PhoneStats.summaryLine()
+            pcLine: PhoneStats.summaryLine(),
+            isExpanded: s.isExpanded
+        )
+        await active.update(ActivityContent(state: newState, staleDate: nil))
+        return .result()
+    }
+}
+
+struct ToggleExpandIntent: LiveActivityIntent {
+    static var title: LocalizedStringResource = "Показать/скрыть железо"
+    static var description = IntentDescription("Раскрывает CPU, GPU, диск и экран на Dynamic Island")
+
+    init() {}
+
+    func perform() async throws -> some IntentResult {
+        guard let active = Activity<IslandAttributes>.activities.first else {
+            return .result()
+        }
+        let s = active.content.state
+        let expanded = !(s.isExpanded ?? false)
+        let newState = IslandAttributes.ContentState(
+            mood: s.mood,
+            statusText: s.statusText,
+            osName: s.osName,
+            initName: s.initName,
+            startedAt: s.startedAt,
+            userHost: s.userHost,
+            mode: s.mode,
+            theme: s.theme,
+            batteryPercent: PhoneStats.batteryPercent(),
+            customImageData: s.customImageData,
+            pcURL: PhoneStats.uptimeShort(),
+            pcLine: PhoneStats.summaryLine(),
+            isExpanded: expanded
         )
         await active.update(ActivityContent(state: newState, staleDate: nil))
         return .result()

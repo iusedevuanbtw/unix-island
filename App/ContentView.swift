@@ -338,7 +338,8 @@ struct ContentView: View {
             batteryPercent: PhoneStats.batteryPercent(),
             customImageData: keepCustomImage ? customImageData : nil,
             pcURL: phoneUptime,
-            pcLine: phoneLine
+            pcLine: phoneLine,
+            isExpanded: Activity<IslandAttributes>.activities.first?.content.state.isExpanded ?? false
         )
 
         if let active = Activity<IslandAttributes>.activities.first {

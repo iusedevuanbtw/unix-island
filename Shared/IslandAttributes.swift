@@ -202,6 +202,7 @@ struct IslandAttributes: ActivityAttributes {
         var customImageData: Data?
         var pcURL: String?
         var pcLine: String?
+        var isExpanded: Bool?
     }
 
     var petName: String

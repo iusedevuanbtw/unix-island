@@ -79,15 +79,17 @@ struct IslandWidgetLiveActivity: Widget {
             let s = context.state
             let accent = s.theme.accent(for: s.mood)
             let txt = s.theme.textColor()
+            let expanded = s.isExpanded ?? false
+            let hw = PhoneStats.specs()
 
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     ZStack {
                         Circle()
                             .fill(accent.opacity(0.32))
-                            .frame(width: 54, height: 54)
+                            .frame(width: 52, height: 52)
                             .blur(radius: 10)
-                        MascotView(mood: s.mood, size: 48, customImageData: s.customImageData, theme: s.theme)
+                        MascotView(mood: s.mood, size: 46, customImageData: s.customImageData, theme: s.theme)
                     }
                     .padding(.leading, 4)
                     .padding(.top, 4)
@@ -114,84 +116,118 @@ struct IslandWidgetLiveActivity: Widget {
                     .padding(.top, 4)
                 }
                 DynamicIslandExpandedRegion(.center) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 1.5) {
                         Text(s.userHost)
                             .font(.caption.monospaced().bold())
                             .foregroundStyle(accent)
                             .lineLimit(1)
 
-                        switch s.mode {
-                        case .neofetch:
-                            HStack(spacing: 4) {
-                                Text("os:").foregroundStyle(accent)
-                                Text(s.osName).foregroundStyle(txt).lineLimit(1)
+                        if expanded {
+                            Group {
+                                HStack(spacing: 4) {
+                                    Text("cpu:").foregroundStyle(accent)
+                                    Text(hw.cpu).foregroundStyle(txt)
+                                }
+                                HStack(spacing: 4) {
+                                    Text("gpu:").foregroundStyle(accent)
+                                    Text(hw.gpu).foregroundStyle(txt)
+                                }
+                                HStack(spacing: 4) {
+                                    Text("dev:").foregroundStyle(accent)
+                                    Text(hw.model).foregroundStyle(txt.opacity(0.9))
+                                }
+                                HStack(spacing: 4) {
+                                    Text("dsk:").foregroundStyle(accent)
+                                    Text(PhoneStats.storageUsage()).foregroundStyle(txt.opacity(0.85))
+                                    Text("up:").foregroundStyle(accent)
+                                    Text(s.pcURL ?? PhoneStats.uptimeShort()).foregroundStyle(txt.opacity(0.85))
+                                }
                             }
-                            .font(.caption2.monospaced())
-                            HStack(spacing: 4) {
-                                Text("init:").foregroundStyle(accent)
-                                Text(s.initName).foregroundStyle(txt.opacity(0.85))
-                                Text("•").foregroundStyle(.gray)
-                                Text("pkg:").foregroundStyle(accent)
-                                Text(s.mood.pkgManager).foregroundStyle(txt.opacity(0.85))
-                            }
-                            .font(.caption2.monospaced())
+                            .font(.system(size: 9.5, design: .monospaced))
                             .lineLimit(1)
-
-                        case .fastfetch:
-                            Text("\(s.osName) [\(s.initName)/\(s.mood.pkgManager)]")
+                        } else {
+                            switch s.mode {
+                            case .neofetch:
+                                HStack(spacing: 4) {
+                                    Text("os:").foregroundStyle(accent)
+                                    Text(s.osName).foregroundStyle(txt).lineLimit(1)
+                                }
                                 .font(.caption2.monospaced())
-                                .foregroundStyle(txt)
-                                .lineLimit(1)
-
-                        case .uname:
-                            Text("Darwin \(s.osName) 24.0 arm64")
+                                HStack(spacing: 4) {
+                                    Text("init:").foregroundStyle(accent)
+                                    Text(s.initName).foregroundStyle(txt.opacity(0.85))
+                                    Text("•").foregroundStyle(.gray)
+                                    Text("pkg:").foregroundStyle(accent)
+                                    Text(s.mood.pkgManager).foregroundStyle(txt.opacity(0.85))
+                                }
                                 .font(.caption2.monospaced())
-                                .foregroundStyle(txt)
                                 .lineLimit(1)
-                        }
 
-                        if let pc = s.pcLine, !pc.isEmpty {
-                            Text(pc)
-                                .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                                .foregroundStyle(accent)
-                                .lineLimit(1)
-                        } else if !s.statusText.isEmpty {
-                            Text("$ \(s.statusText)")
-                                .font(.caption2.monospaced().bold())
-                                .foregroundStyle(accent.opacity(0.95))
-                                .lineLimit(1)
+                            case .fastfetch:
+                                Text("\(s.osName) [\(s.initName)/\(s.mood.pkgManager)]")
+                                    .font(.caption2.monospaced())
+                                    .foregroundStyle(txt)
+                                    .lineLimit(1)
+
+                            case .uname:
+                                Text("Darwin \(s.osName) 24.0 arm64")
+                                    .font(.caption2.monospaced())
+                                    .foregroundStyle(txt)
+                                    .lineLimit(1)
+                            }
+
+                            if let pc = s.pcLine, !pc.isEmpty {
+                                Text(pc)
+                                    .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                                    .foregroundStyle(accent)
+                                    .lineLimit(1)
+                            } else if !s.statusText.isEmpty {
+                                Text("$ \(s.statusText)")
+                                    .font(.caption2.monospaced().bold())
+                                    .foregroundStyle(accent.opacity(0.95))
+                                    .lineLimit(1)
+                            }
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 4)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    HStack(spacing: 8) {
+                    HStack(spacing: 6) {
                         Button(intent: CycleMoodIntent(direction: -1)) {
                             Image(systemName: "chevron.left")
-                                .font(.caption.bold())
+                                .font(.caption2.bold())
                                 .foregroundStyle(accent)
-                                .frame(width: 26, height: 22)
+                                .frame(width: 24, height: 22)
                                 .background(accent.opacity(0.18), in: Capsule())
                         }
                         .buttonStyle(.plain)
 
-                        NeofetchColorBar(theme: s.theme, accent: accent, blockWidth: 11, blockHeight: 5)
+                        NeofetchColorBar(theme: s.theme, accent: accent, blockWidth: 9, blockHeight: 5)
+
+                        Button(intent: ToggleExpandIntent()) {
+                            Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                                .font(.caption2.bold())
+                                .foregroundStyle(accent)
+                                .frame(width: 24, height: 22)
+                                .background(accent.opacity(0.18), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
 
                         Button(intent: RefreshPCStatsIntent()) {
                             Image(systemName: "arrow.clockwise")
                                 .font(.caption2.bold())
                                 .foregroundStyle(accent)
-                                .frame(width: 26, height: 22)
+                                .frame(width: 24, height: 22)
                                 .background(accent.opacity(0.18), in: Capsule())
                         }
                         .buttonStyle(.plain)
 
                         Button(intent: CycleMoodIntent(direction: 1)) {
                             Image(systemName: "chevron.right")
-                                .font(.caption.bold())
+                                .font(.caption2.bold())
                                 .foregroundStyle(accent)
-                                .frame(width: 26, height: 22)
+                                .frame(width: 24, height: 22)
                                 .background(accent.opacity(0.18), in: Capsule())
                         }
                         .buttonStyle(.plain)
