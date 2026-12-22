@@ -91,66 +91,111 @@ private struct SlidingGlassTabBar: View {
                 return baseCenterX
             }()
 
-            ZStack(alignment: .leading) {
-                // Стеклянная подложка-капсула
+            let lensWidth = itemWidth + (isDragging ? 14 : 6)
+            let lensHeight = barHeight + (isDragging ? 16 : 6)
+
+            let pillAnim: Animation = isDragging
+                ? .interactiveSpring(response: 0.14, dampingFraction: 0.84)
+                : .spring(response: 0.34, dampingFraction: 0.76)
+
+            ZStack {
+                // Основная стеклянная капсула дока
                 Capsule()
                     .fill(.ultraThinMaterial)
                     .overlay(
                         Capsule().stroke(
                             LinearGradient(
-                                colors: [Color.white.opacity(0.40), Color.white.opacity(0.08)],
+                                colors: [Color.white.opacity(0.36), Color.white.opacity(0.08)],
                                 startPoint: .top,
                                 endPoint: .bottom
                             ),
-                            lineWidth: 1
+                            lineWidth: 0.9
                         )
                     )
+                    .frame(height: barHeight)
                     .shadow(color: .black.opacity(0.45), radius: 22, x: 0, y: 12)
 
-                // Плавающая стеклянная пилюля (едет за пальцем)
-                Capsule()
-                    .fill(accent.opacity(isDragging ? 0.42 : 0.30))
-                    .overlay(
-                        Capsule().stroke(
-                            LinearGradient(
-                                colors: [Color.white.opacity(isDragging ? 0.65 : 0.38), accent.opacity(0.25)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ),
-                            lineWidth: isDragging ? 1.2 : 0.8
-                        )
-                    )
-                    .shadow(color: accent.opacity(isDragging ? 0.45 : 0.20), radius: isDragging ? 14 : 6, x: 0, y: 2)
-                    .frame(width: itemWidth - 2, height: barHeight - 12)
-                    .scaleEffect(isDragging ? 1.07 : 1.0)
-                    .position(x: hPadding + pillCenterX, y: barHeight / 2)
-                    .animation(
-                        isDragging
-                            ? .interactiveSpring(response: 0.16, dampingFraction: 0.82)
-                            : .spring(response: 0.34, dampingFraction: 0.76),
-                        value: pillCenterX
-                    )
-                    .animation(.spring(response: 0.25, dampingFraction: 0.75), value: isDragging)
-
-                // Иконки и подписи вкладок
+                // Базовый (неувеличенный) слой иконок
                 HStack(spacing: 0) {
                     ForEach(tabs) { tab in
-                        let isSelected = selectedTab == tab
                         VStack(spacing: 3) {
                             Image(systemName: tab.icon)
-                                .font(.system(size: 15, weight: isSelected ? .bold : .medium))
+                                .font(.system(size: 15, weight: .medium))
                             Text(tab.title)
-                                .font(.system(size: 10, weight: isSelected ? .bold : .medium))
+                                .font(.system(size: 10, weight: .medium))
                         }
-                        .foregroundStyle(isSelected ? .white : .white.opacity(0.56))
+                        .foregroundStyle(.white.opacity(0.55))
                         .frame(width: itemWidth, height: barHeight)
-                        .scaleEffect(isSelected && isDragging ? 1.08 : 1.0)
-                        .animation(.easeOut(duration: 0.15), value: isSelected)
                     }
                 }
                 .padding(.horizontal, hPadding)
+
+                // Стеклянная таблетка-лупа (вылезает за пределы бара!)
+                ZStack {
+                    Capsule()
+                        .fill(.ultraThinMaterial)
+                        .overlay(
+                            Capsule()
+                                .fill(
+                                    LinearGradient(
+                                        colors: [
+                                            Color.white.opacity(isDragging ? 0.24 : 0.16),
+                                            accent.opacity(0.14),
+                                            Color.white.opacity(0.05)
+                                        ],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                )
+                        )
+                        .overlay(
+                            Capsule().stroke(
+                                LinearGradient(
+                                    colors: [
+                                        Color.white.opacity(isDragging ? 0.82 : 0.58),
+                                        Color.white.opacity(0.14),
+                                        accent.opacity(0.45)
+                                    ],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ),
+                                lineWidth: isDragging ? 1.3 : 1.0
+                            )
+                        )
+                }
+                .frame(width: lensWidth, height: lensHeight)
+                .shadow(color: .black.opacity(isDragging ? 0.42 : 0.24), radius: isDragging ? 18 : 10, x: 0, y: isDragging ? 8 : 4)
+                .shadow(color: accent.opacity(isDragging ? 0.30 : 0.12), radius: 14, x: 0, y: 0)
+                .position(x: hPadding + pillCenterX, y: barHeight / 2)
+                .animation(pillAnim, value: pillCenterX)
+                .animation(.spring(response: 0.24, dampingFraction: 0.76), value: isDragging)
+
+                // Увеличенный слой иконок, обрезанный точно по форме таблетки-лупы
+                HStack(spacing: 0) {
+                    ForEach(tabs) { tab in
+                        VStack(spacing: 3) {
+                            Image(systemName: tab.icon)
+                                .font(.system(size: 17, weight: .bold))
+                            Text(tab.title)
+                                .font(.system(size: 11, weight: .bold))
+                        }
+                        .foregroundStyle(.white)
+                        .frame(width: itemWidth, height: barHeight)
+                        .scaleEffect(isDragging ? 1.12 : 1.04)
+                    }
+                }
+                .padding(.horizontal, hPadding)
+                .mask {
+                    Capsule()
+                        .frame(width: lensWidth, height: lensHeight)
+                        .position(x: hPadding + pillCenterX, y: barHeight / 2)
+                        .animation(pillAnim, value: pillCenterX)
+                        .animation(.spring(response: 0.24, dampingFraction: 0.76), value: isDragging)
+                }
+                .allowsHitTesting(false)
             }
-            .contentShape(Capsule())
+            .frame(height: barHeight)
+            .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { value in
@@ -168,7 +213,7 @@ private struct SlidingGlassTabBar: View {
                         if targetTab != selectedTab {
                             selectedTab = targetTab
                             if targetTab != lastHapticTab {
-                                haptic.impactOccurred(intensity: 0.65)
+                                haptic.impactOccurred(intensity: 0.7)
                                 lastHapticTab = targetTab
                             }
                         }
