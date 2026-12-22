@@ -9,13 +9,13 @@ struct ContentView: View {
     @State private var customOS: String = ""
     @State private var customInit: String = ""
     @State private var userHost: String = "yardg@iphone"
-    @State private var pcURL: String = "http://192.168.0.84:8765"
-    @State private var pcLine: String = ""
+    @State private var phoneLine: String = PhoneStats.summaryLine()
+    @State private var phoneUptime: String = PhoneStats.uptimeShort()
     @State private var displayMode: DisplayMode = .neofetch
     @State private var theme: TerminalTheme = .native
     @State private var selectedPhotoItem: PhotosPickerItem?
     @State private var customImageData: Data?
-    @State private var statusMessage: String = "выбирай легенду для Dynamic Island"
+    @State private var statusMessage: String = "стата iPhone готова"
     @State private var isError: Bool = false
 
     private let columns = [
@@ -76,7 +76,7 @@ struct ContentView: View {
                                 .font(.subheadline.monospaced().bold())
                                 .foregroundStyle(accent)
                             if displayMode == .uname {
-                                Text("Darwin \(resolvedOS) arm64 bat:\(currentBattery())%")
+                                Text("Darwin \(resolvedOS) arm64 up:\(phoneUptime)")
                                     .font(.caption2.monospaced())
                                     .foregroundStyle(theme.textColor())
                                     .lineLimit(2)
@@ -84,20 +84,18 @@ struct ContentView: View {
                                 Text("os: \(resolvedOS)")
                                     .font(.caption.monospaced())
                                     .foregroundStyle(theme.textColor())
-                                Text("init: \(resolvedInit) • pkg: \(currentMood.pkgManager)")
+                                Text("init: \(resolvedInit) • up: \(phoneUptime)")
                                     .font(.caption2.monospaced())
                                     .foregroundStyle(theme.textColor().opacity(0.85))
                             }
-                            if !pcLine.isEmpty {
-                                Text(pcLine)
-                                    .font(.caption2.monospaced())
-                                    .foregroundStyle(accent.opacity(0.95))
-                                    .lineLimit(1)
-                            }
+                            Text(phoneLine)
+                                .font(.caption2.monospaced().bold())
+                                .foregroundStyle(accent.opacity(0.95))
+                                .lineLimit(1)
                             if !resolvedStatus.isEmpty {
                                 Text("$ \(resolvedStatus)")
-                                    .font(.caption2.monospaced().bold())
-                                    .foregroundStyle(accent.opacity(0.95))
+                                    .font(.caption2.monospaced())
+                                    .foregroundStyle(theme.textColor().opacity(0.9))
                                     .lineLimit(1)
                             }
 
@@ -134,20 +132,17 @@ struct ContentView: View {
                         .onChange(of: theme) { _, _ in pushUpdateIfActive() }
                     }
 
-                    // PC agent URL + кнопка pull
-                    HStack(spacing: 8) {
-                        fieldRow(prefix: "pc:", placeholder: "http://192.168.0.84:8765", text: $pcURL)
-                        Button {
-                            pullPCStats()
-                        } label: {
-                            Image(systemName: "arrow.clockwise")
-                                .font(.caption.bold())
-                                .padding(.vertical, 10)
-                                .padding(.horizontal, 12)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .tint(accent)
+                    // Кнопка обновить стату телефона
+                    Button {
+                        refreshStats()
+                    } label: {
+                        Label("обновить стату iPhone (RAM / IP / up)", systemImage: "arrow.clockwise")
+                            .font(.caption.monospaced().bold())
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 9)
                     }
+                    .buttonStyle(.borderedProminent)
+                    .tint(accent)
 
                     fieldRow(prefix: "host:", placeholder: "yardg@iphone", text: $userHost)
 
@@ -273,7 +268,6 @@ struct ContentView: View {
             .onChange(of: customOS)     { _, _ in pushUpdateIfActive() }
             .onChange(of: customInit)   { _, _ in pushUpdateIfActive() }
             .onChange(of: userHost)     { _, _ in pushUpdateIfActive() }
-            .onChange(of: pcURL)        { _, _ in pushUpdateIfActive() }
         }
     }
 
@@ -292,29 +286,12 @@ struct ContentView: View {
         .background(Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
     }
 
-    private func pullPCStats() {
-        statusMessage = "стучусь на \(pcURL)..."
+    private func refreshStats() {
+        phoneLine = PhoneStats.summaryLine()
+        phoneUptime = PhoneStats.uptimeShort()
+        statusMessage = "ok → \(phoneLine) up:\(phoneUptime)"
         isError = false
-        Task {
-            if let line = await PCStatsFetcher.fetch(from: pcURL) {
-                await MainActor.run {
-                    pcLine = line
-                    statusMessage = "pc ok → \(line)"
-                    pushUpdateIfActive()
-                }
-            } else {
-                await MainActor.run {
-                    isError = true
-                    statusMessage = "не достучался до \(pcURL) (запущен pc_stats.py?)"
-                }
-            }
-        }
-    }
-
-    private func currentBattery() -> Int {
-        UIDevice.current.isBatteryMonitoringEnabled = true
-        let level = UIDevice.current.batteryLevel
-        return level >= 0 ? Int(level * 100) : 100
+        pushUpdateIfActive()
     }
 
     private func compressForActivity(_ data: Data) -> Data? {
@@ -340,6 +317,8 @@ struct ContentView: View {
     private func setMood(_ mood: TuxMood, keepCustomImage: Bool) {
         currentMood = mood
         isError = false
+        phoneLine = PhoneStats.summaryLine()
+        phoneUptime = PhoneStats.uptimeShort()
 
         guard ActivityAuthorizationInfo().areActivitiesEnabled else {
             isError = true
@@ -356,17 +335,17 @@ struct ContentView: View {
             userHost: resolvedHost,
             mode: displayMode,
             theme: theme,
-            batteryPercent: currentBattery(),
+            batteryPercent: PhoneStats.batteryPercent(),
             customImageData: keepCustomImage ? customImageData : nil,
-            pcURL: pcURL.trimmingCharacters(in: .whitespacesAndNewlines),
-            pcLine: pcLine.isEmpty ? nil : pcLine
+            pcURL: phoneUptime,
+            pcLine: phoneLine
         )
 
         if let active = Activity<IslandAttributes>.activities.first {
             Task {
                 await active.update(ActivityContent(state: state, staleDate: nil))
                 await MainActor.run {
-                    statusMessage = "updated → \(resolvedOS) [\(resolvedInit)]"
+                    statusMessage = "updated → \(phoneLine)"
                 }
             }
         } else {

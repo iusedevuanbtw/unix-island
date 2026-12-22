@@ -2,27 +2,6 @@ import ActivityKit
 import AppIntents
 import Foundation
 
-struct PCStatsResponse: Decodable {
-    let cpu: Int
-    let ram: String
-    let ip: String
-    let host: String
-}
-
-enum PCStatsFetcher {
-    static func fetch(from urlString: String) async -> String? {
-        let trimmed = urlString.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, let url = URL(string: trimmed) else { return nil }
-        var req = URLRequest(url: url)
-        req.timeoutInterval = 3.0
-        guard let (data, _) = try? await URLSession.shared.data(for: req),
-              let stats = try? JSONDecoder().decode(PCStatsResponse.self, from: data) else {
-            return nil
-        }
-        return "cpu:\(stats.cpu)% ram:\(stats.ram) \(stats.ip)"
-    }
-}
-
 struct CycleMoodIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "Сменить маскота"
     static var description = IntentDescription("Переключает UNIX-маскота прямо в Dynamic Island")
@@ -52,10 +31,10 @@ struct CycleMoodIntent: LiveActivityIntent {
             userHost: s.userHost,
             mode: s.mode,
             theme: s.theme,
-            batteryPercent: s.batteryPercent,
+            batteryPercent: PhoneStats.batteryPercent(),
             customImageData: nil,
-            pcURL: s.pcURL,
-            pcLine: s.pcLine
+            pcURL: PhoneStats.uptimeShort(),
+            pcLine: PhoneStats.summaryLine()
         )
         await active.update(ActivityContent(state: newState, staleDate: nil))
         return .result()
@@ -63,8 +42,8 @@ struct CycleMoodIntent: LiveActivityIntent {
 }
 
 struct RefreshPCStatsIntent: LiveActivityIntent {
-    static var title: LocalizedStringResource = "Обновить статы ПК"
-    static var description = IntentDescription("Подтягивает CPU, RAM и IP с локального ПК")
+    static var title: LocalizedStringResource = "Обновить стату телефона"
+    static var description = IntentDescription("Обновляет RAM, IP, заряд и аптайм iPhone")
 
     init() {}
 
@@ -73,9 +52,6 @@ struct RefreshPCStatsIntent: LiveActivityIntent {
             return .result()
         }
         let s = active.content.state
-        guard let url = s.pcURL, let line = await PCStatsFetcher.fetch(from: url) else {
-            return .result()
-        }
         let newState = IslandAttributes.ContentState(
             mood: s.mood,
             statusText: s.statusText,
@@ -85,10 +61,10 @@ struct RefreshPCStatsIntent: LiveActivityIntent {
             userHost: s.userHost,
             mode: s.mode,
             theme: s.theme,
-            batteryPercent: s.batteryPercent,
+            batteryPercent: PhoneStats.batteryPercent(),
             customImageData: s.customImageData,
-            pcURL: s.pcURL,
-            pcLine: line
+            pcURL: PhoneStats.uptimeShort(),
+            pcLine: PhoneStats.summaryLine()
         )
         await active.update(ActivityContent(state: newState, staleDate: nil))
         return .result()
