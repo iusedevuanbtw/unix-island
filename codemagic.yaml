@@ -1,0 +1,47 @@
+workflows:
+  ios-unsigned-ipa:
+    name: Build Unsigned iOS IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 15
+    scripts:
+      - name: Install XcodeGen
+        script: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+      - name: Generate Xcode project
+        script: |
+          xcodegen generate
+      - name: Build unsigned .app
+        script: |
+          set -o pipefail
+          xcodebuild \
+            -project IslandPet.xcodeproj \
+            -scheme IslandPet \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Package .ipa
+        script: |
+          mkdir -p Payload dist
+          cp -R build/Build/Products/Release-iphoneos/IslandPet.app Payload/
+          zip -r -y dist/IslandPet.ipa Payload
+          rm -rf Payload
+      - name: Verify Info.plist keys
+        script: |
+          python3 -c '
+          import plistlib, zipfile
+          with zipfile.ZipFile("dist/IslandPet.ipa") as z:
+              app = plistlib.loads(z.read("Payload/IslandPet.app/Info.plist"))
+              ext = plistlib.loads(z.read("Payload/IslandPet.app/PlugIns/IslandWidget.appex/Info.plist"))
+          print("NSSupportsLiveActivities:", app.get("NSSupportsLiveActivities"))
+          print("NSExtension:", ext.get("NSExtension"))
+          assert app.get("NSSupportsLiveActivities") is True
+          assert ext.get("NSExtension", {}).get("NSExtensionPointIdentifier") == "com.apple.widgetkit-extension"
+          '
+    artifacts:
+      - dist/IslandPet.ipa
