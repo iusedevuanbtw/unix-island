@@ -1,0 +1,38 @@
+name: IslandPet
+options:
+  bundleIdPrefix: com.yardg
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  IslandPet:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Shared
+    info:
+      path: App/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yardg.islandpet
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGNING_ALLOWED: NO
+        SWIFT_VERSION: "5.9"
+    dependencies:
+      - target: IslandWidget
+        embed: true
+
+  IslandWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widget
+      - Shared
+    info:
+      path: Widget/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yardg.islandpet.widget
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGNING_ALLOWED: NO
+        SWIFT_VERSION: "5.9"
