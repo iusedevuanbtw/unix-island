@@ -177,9 +177,11 @@ struct IslandWidgetLiveActivity: Widget {
                             NeofetchColorBar(theme: s.theme, accent: accent, blockWidth: 8, blockHeight: 4.5)
 
                             Button(intent: ToggleExpandIntent()) {
-                                Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                                Image(systemName: "chevron.down")
                                     .font(.system(size: 9, weight: .bold))
                                     .foregroundStyle(accent)
+                                    .rotationEffect(.degrees(expanded ? 180 : 0))
+                                    .animation(.spring(response: 0.34, dampingFraction: 0.8), value: expanded)
                                     .frame(width: 24, height: 18)
                                     .background(accent.opacity(0.18), in: Capsule())
                             }
@@ -223,8 +225,19 @@ struct IslandWidgetLiveActivity: Widget {
                             .padding(.horizontal, 8)
                             .padding(.vertical, 3)
                             .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 7))
+                            .transition(
+                                .asymmetric(
+                                    insertion: .opacity
+                                        .combined(with: .move(edge: .top))
+                                        .combined(with: .scale(scale: 0.96, anchor: .top)),
+                                    removal: .opacity
+                                        .combined(with: .scale(scale: 0.96, anchor: .top))
+                                )
+                            )
                         }
                     }
+                    .clipped()
+                    .animation(.spring(response: 0.36, dampingFraction: 0.84), value: expanded)
                 }
             } compactLeading: {
                 ZStack {
