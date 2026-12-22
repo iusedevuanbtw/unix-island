@@ -51,10 +51,16 @@ struct IslandWidgetLiveActivity: Widget {
                     Text(s.userHost)
                         .font(.caption.monospaced().bold())
                         .foregroundStyle(accent)
-                    Text(s.pcLine ?? (s.statusText.isEmpty ? s.osName : "$ \(s.statusText)"))
+                    Text(s.pcLine ?? s.osName)
                         .font(.caption2.monospaced().bold())
                         .foregroundStyle(txt)
                         .lineLimit(1)
+                    if !s.statusText.isEmpty {
+                        Text("$ \(s.statusText)")
+                            .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                            .foregroundStyle(accent)
+                            .lineLimit(1)
+                    }
                     NeofetchColorBar(theme: s.theme, accent: accent, blockWidth: 10, blockHeight: 5)
                         .padding(.top, 2)
                 }
@@ -157,10 +163,11 @@ struct IslandWidgetLiveActivity: Widget {
                                 .font(.system(size: 10, weight: .semibold, design: .monospaced))
                                 .foregroundStyle(accent)
                                 .lineLimit(1)
-                        } else if !s.statusText.isEmpty {
+                        }
+                        if !s.statusText.isEmpty {
                             Text("$ \(s.statusText)")
-                                .font(.caption2.monospaced().bold())
-                                .foregroundStyle(accent.opacity(0.95))
+                                .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                                .foregroundStyle(txt.opacity(0.92))
                                 .lineLimit(1)
                         }
                     }
