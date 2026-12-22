@@ -3,7 +3,7 @@ import SwiftUI
 
 enum TuxMood: String, Codable, CaseIterable, Identifiable {
     case tux, beastie, puffy, glenda, voidLinux, devuan, arch, artix
-    case debian, alpine, slackware, nixos, gentoo, fedora
+    case debian, alpine, slackware, nixos, gentoo, fedora, macos
 
     var id: String { rawValue }
 
@@ -23,6 +23,7 @@ enum TuxMood: String, Codable, CaseIterable, Identifiable {
         case .nixos:     return "NixOS"
         case .gentoo:    return "Gentoo"
         case .fedora:    return "Fedora"
+        case .macos:     return "macOS"
         }
     }
 
@@ -42,6 +43,7 @@ enum TuxMood: String, Codable, CaseIterable, Identifiable {
         case .nixos:     return "nix"
         case .gentoo:    return "gen"
         case .fedora:    return "fed"
+        case .macos:     return "mac"
         }
     }
 
@@ -80,6 +82,7 @@ enum TuxMood: String, Codable, CaseIterable, Identifiable {
         case .nixos:     return "systemd"
         case .gentoo:    return "openrc"
         case .fedora:    return "systemd"
+        case .macos:     return "launchd"
         }
     }
 
@@ -99,6 +102,7 @@ enum TuxMood: String, Codable, CaseIterable, Identifiable {
         case .nixos:     return "nix"
         case .gentoo:    return "emerge"
         case .fedora:    return "dnf"
+        case .macos:     return "brew"
         }
     }
 
@@ -118,6 +122,7 @@ enum TuxMood: String, Codable, CaseIterable, Identifiable {
         case .nixos:     return "snowflake"
         case .gentoo:    return "bolt.fill"
         case .fedora:    return "f.circle.fill"
+        case .macos:     return "apple.logo"
         }
     }
 
@@ -137,6 +142,7 @@ enum TuxMood: String, Codable, CaseIterable, Identifiable {
         case .nixos:     return Color(red: 0.32, green: 0.49, blue: 0.77)
         case .gentoo:    return Color(red: 0.58, green: 0.52, blue: 0.88)
         case .fedora:    return Color(red: 0.24, green: 0.43, blue: 0.71)
+        case .macos:     return Color(white: 0.85)
         }
     }
 }
