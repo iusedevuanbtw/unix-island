@@ -5,105 +5,181 @@ struct TuxPixelView: View {
     var size: CGFloat = 24
     var faceOnly: Bool = false
 
+    // Палитра:
+    // . = прозрачный, D = контур, B = тело, S = блик на голове
+    // W = белый, G = тень на пузе, O = оранжевый, A = тёмно-оранжевый, Y = блик клюва
+    // R = красный (sudo), C = циан (terminal/sleep), M = матричный зелёный, K = кофе
     private var grid: [String] {
         if faceOnly {
-            return [
-                "...BBBBBB...",
-                "..BBBBBBBB..",
-                ".BBWWBBWWBB.",
-                ".BBWBBBBWBB.",
-                "..BBOOOOBB..",
-                "..BBOOOOBB..",
-                "...BBBBBB..."
-            ]
+            switch mood {
+            case .sudo:
+                return [
+                    "...DDDDDD...",
+                    "..DBBBBBBD..",
+                    ".DBRRBBWRBD.",
+                    ".DBRBBBBRBD.",
+                    "..DBOYYOBD..",
+                    "..DBOOOOBD..",
+                    "...DBBBBD...",
+                    "....DDDD...."
+                ]
+            case .terminal:
+                return [
+                    "...DDDDDD...",
+                    "..DBBBBBBD..",
+                    ".DCCCCCCCCD.",
+                    ".DCWWCCWWCD.",
+                    "..DBOYYOBD..",
+                    "..DBOOOOBD..",
+                    "...DBBBBD...",
+                    "....DDDD...."
+                ]
+            default:
+                return [
+                    "...DDDDDD...",
+                    "..DBBBBBBD..",
+                    ".DBWWBBWWBD.",
+                    ".DBWBBBBWBD.",
+                    "..DBOYYOBD..",
+                    "..DBOOOOBD..",
+                    "...DBBBBD...",
+                    "....DDDD...."
+                ]
+            }
         }
 
         switch mood {
         case .wave:
             return [
-                "....BBBB....",
-                "...BBBBBB...",
-                "..BBWBBWBB..",
-                "..BBOOOOBB..",
-                ".B.BWWWWB.B.",
-                "B.BBWWWWBBBB",
-                "..BBWWWWBB..",
-                "..BBWWWWBB..",
-                "..BBWWWWBB..",
-                "...BB..BB...",
-                "..OOO..OOO..",
-                "..OOO..OOO.."
+                "......DDDD......",
+                "....DDBBBBDD....",
+                "...DBBBSBBBBD...",
+                "...DBWWWWWWBD..D",
+                "..DBBWWBBWWBBDDB",
+                "..DBBWBBBBWBBDB.",
+                "..DBBBOYYOBBBD..",
+                "..DBBBOOOOBBBD..",
+                ".DDBBWWWWWWBBD..",
+                "DBBBGWWWWWWGBD..",
+                "DBBBGWWWWWWGBD..",
+                ".DBBGGWWWWGGBD..",
+                "..DBBGGGGGGBBD..",
+                "..DBBD.DD.DBBD..",
+                ".DOOOAD..DAOOOD.",
+                "..AAAA....AAAA.."
             ]
         case .sleep:
             return [
-                "....BBBB....",
-                "...BBBBBB...",
-                "..BBBBBBBB..",
-                "..BBOOOOBB..",
-                "..BBWWWWBB..",
-                ".BBBWWWWBBB.",
-                ".BBBWWWWBBB.",
-                ".BBBWWWWBBB.",
-                "..BBWWWWBB..",
-                "...BB..BB...",
-                "..OOO..OOO..",
-                "..OOO..OOO.."
+                "......DDDD...CCC",
+                "....DDBBBBDD..C.",
+                "...DBBBSBBBBDCCC",
+                "...DBWWWWWWBD...",
+                "..DBBBBBBBBBBD..",
+                "..DBBBBBBBBBBD..",
+                "..DBBBOYYOBBBD..",
+                "..DBBBOOOOBBBD..",
+                ".DDBBWWWWWWBBDD.",
+                "DBBBGWWWWWWGBBBD",
+                "DBBBGWWWWWWGBBBD",
+                ".DBBGGWWWWGGBBD.",
+                "..DBBGGGGGGBBD..",
+                "..DBBD.DD.DBBD..",
+                ".DOOOAD..DAOOOD.",
+                "..AAAA....AAAA.."
             ]
         case .sudo:
             return [
-                "....BBBB....",
-                "...BBBBBB...",
-                "..BBRBBRBB..",
-                "..BBOOOOBB..",
-                "..BBWWWWBB..",
-                ".BBBWWWWBBB.",
-                ".BBBWWWWBBB.",
-                ".BBBWWWWBBB.",
-                "..BBWWWWBB..",
-                "...BB..BB...",
-                "..OOO..OOO..",
-                "..OOO..OOO.."
+                "......DDDD......",
+                "....DDRRRRDD....",
+                "...DBBRSBRBBD...",
+                "...DBWWWWWWBD...",
+                "..DBBRRBBRRBBD..",
+                "..DBBRBBBBRBBD..",
+                "..DBBBOYYOBBBD..",
+                "..DBBBOOOOBBBD..",
+                ".DDBBWWWWWWBBDD.",
+                "DBBBGWWWWWWGBBBD",
+                "DBBBGWWWWWWGBBBD",
+                ".DBBGGWWWWGGBBD.",
+                "..DBBGGGGGGBBD..",
+                "..DBBD.DD.DBBD..",
+                ".DOOOAD..DAOOOD.",
+                "..AAAA....AAAA.."
             ]
         case .terminal:
             return [
-                "....BBBB....",
-                "...BBBBBB...",
-                "..BBCBBCBB..",
-                "..BBOOOOBB..",
-                "..BBWWWWBB..",
-                ".BBBWWWWBBB.",
-                ".BBBWWWWBBB.",
-                ".BBBWWWWBBB.",
-                "..BBWWWWBB..",
-                "...BB..BB...",
-                "..OOO..OOO..",
-                "..OOO..OOO.."
+                "......DDDD......",
+                "....DDBBBBDD....",
+                "...DBBBSBBBBD...",
+                "...DBWWWWWWBD...",
+                "..DCCCCCCCCCCD..",
+                "..DCWWCCCCWWCD..",
+                "..DBBMOYYOMBBD..",
+                "..DBBBOOOOBBBD..",
+                ".DDBBWWWWWWBBDD.",
+                "DBBBGWWWWWWGBBBD",
+                "DBBBGWWWWWWGBBBD",
+                ".DBBGGWWWWGGBBD.",
+                "..DBBGGGGGGBBD..",
+                "..DBBD.DD.DBBD..",
+                ".DOOOAD..DAOOOD.",
+                "..AAAA....AAAA.."
             ]
-        case .idle, .coffee:
+        case .coffee:
             return [
-                "....BBBB....",
-                "...BBBBBB...",
-                "..BBWBBWBB..",
-                "..BBOOOOBB..",
-                "..BBWWWWBB..",
-                ".BBBWWWWBBB.",
-                ".BBBWWWWBBB.",
-                ".BBBWWWWBBB.",
-                "..BBWWWWBB..",
-                "...BB..BB...",
-                "..OOO..OOO..",
-                "..OOO..OOO.."
+                "......DDDD...W..",
+                "....DDBBBBDD.W..",
+                "...DBBBSBBBBD...",
+                "...DBWWWWWWBD...",
+                "..DBBWWBBWWBBD..",
+                "..DBBWBBBBWBBD..",
+                "..DBBBOYYOBBBD..",
+                "..DBBBOOOOBBBD..",
+                ".DDBBWWWWWWBKWW.",
+                "DBBBGWWWWWWGKWKW",
+                "DBBBGWWWWWWGKWW.",
+                ".DBBGGWWWWGGKDD.",
+                "..DBBGGGGGGBBD..",
+                "..DBBD.DD.DBBD..",
+                ".DOOOAD..DAOOOD.",
+                "..AAAA....AAAA.."
+            ]
+        case .idle:
+            return [
+                "......DDDD......",
+                "....DDBBBBDD....",
+                "...DBBBSBBBBD...",
+                "...DBWWWWWWBD...",
+                "..DBBWWBBWWBBD..",
+                "..DBBWBBBBWBBD..",
+                "..DBBBOYYOBBBD..",
+                "..DBBBOOOOBBBD..",
+                ".DDBBWWWWWWBBDD.",
+                "DBBBGWWWWWWGBBBD",
+                "DBBBGWWWWWWGBBBD",
+                ".DBBGGWWWWGGBBD.",
+                "..DBBGGGGGGBBD..",
+                "..DBBD.DD.DBBD..",
+                ".DOOOAD..DAOOOD.",
+                "..AAAA....AAAA.."
             ]
         }
     }
 
     private func color(for char: Character) -> Color {
         switch char {
-        case "B": return Color(white: 0.14)
+        case "D": return Color(red: 0.08, green: 0.08, blue: 0.10)
+        case "B": return Color(red: 0.18, green: 0.18, blue: 0.22)
+        case "S": return Color(red: 0.30, green: 0.30, blue: 0.36)
         case "W": return .white
-        case "O": return Color.orange
-        case "R": return Color.red
-        case "C": return Color.cyan
+        case "G": return Color(red: 0.80, green: 0.82, blue: 0.86)
+        case "O": return Color(red: 1.00, green: 0.58, blue: 0.00)
+        case "A": return Color(red: 0.80, green: 0.40, blue: 0.00)
+        case "Y": return Color(red: 1.00, green: 0.84, blue: 0.04)
+        case "R": return Color(red: 1.00, green: 0.23, blue: 0.19)
+        case "C": return Color(red: 0.20, green: 0.68, blue: 0.90)
+        case "M": return Color(red: 0.19, green: 0.82, blue: 0.35)
+        case "K": return Color(red: 0.55, green: 0.35, blue: 0.17)
         default:  return .clear
         }
     }
@@ -111,7 +187,7 @@ struct TuxPixelView: View {
     var body: some View {
         let rows = grid.count
         let cols = grid.first?.count ?? 1
-        let height = faceOnly ? size * 0.65 : size
+        let height = faceOnly ? size * 0.67 : size
         let cellW = size / CGFloat(cols)
         let cellH = height / CGFloat(rows)
 
