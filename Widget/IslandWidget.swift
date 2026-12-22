@@ -206,27 +206,38 @@ struct IslandWidgetLiveActivity: Widget {
                             .buttonStyle(.plain)
                         }
 
-                        if expanded {
-                            VStack(alignment: .leading, spacing: 1.5) {
-                                HStack {
-                                    Text("cpu:\(hw.cpu)").foregroundStyle(txt)
-                                    Spacer(minLength: 4)
-                                    Text("gpu:\(hw.gpu)").foregroundStyle(txt)
+                        ZStack {
+                            if expanded {
+                                VStack(alignment: .leading, spacing: 1.5) {
+                                    HStack {
+                                        Text("cpu:\(hw.cpu)").foregroundStyle(txt)
+                                        Spacer(minLength: 4)
+                                        Text("gpu:\(hw.gpu)").foregroundStyle(txt)
+                                    }
+                                    HStack {
+                                        Text(hw.model).foregroundStyle(txt.opacity(0.9))
+                                        Spacer(minLength: 4)
+                                        Text("dsk:\(PhoneStats.storageUsage())").foregroundStyle(accent)
+                                        Text("up:\(s.pcURL ?? PhoneStats.uptimeShort())").foregroundStyle(txt.opacity(0.85))
+                                    }
                                 }
-                                HStack {
-                                    Text(hw.model).foregroundStyle(txt.opacity(0.9))
-                                    Spacer(minLength: 4)
-                                    Text("dsk:\(PhoneStats.storageUsage())").foregroundStyle(accent)
-                                    Text("up:\(s.pcURL ?? PhoneStats.uptimeShort())").foregroundStyle(txt.opacity(0.85))
+                                .font(.system(size: 8.5, design: .monospaced))
+                                .lineLimit(1)
+                            } else {
+                                HStack(spacing: 8) {
+                                    Text(hw.model).foregroundStyle(txt.opacity(0.75))
+                                    Text("•").foregroundStyle(accent.opacity(0.6))
+                                    Text("dsk:\(PhoneStats.storageUsage())").foregroundStyle(accent.opacity(0.9))
+                                    Text("•").foregroundStyle(accent.opacity(0.6))
+                                    Text("нажми ⌄").foregroundStyle(txt.opacity(0.45))
                                 }
+                                .font(.system(size: 8.5, design: .monospaced))
+                                .lineLimit(1)
                             }
-                            .font(.system(size: 8.5, design: .monospaced))
-                            .lineLimit(1)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 7))
-                            .transition(.opacity)
                         }
+                        .frame(maxWidth: .infinity, minHeight: 28, maxHeight: 28)
+                        .padding(.horizontal, 8)
+                        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 7))
                     }
                 }
             } compactLeading: {
