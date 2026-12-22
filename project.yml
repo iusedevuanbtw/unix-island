@@ -1,10 +1,10 @@
-name: UNIX Island
+name: IslandPet
 options:
   bundleIdPrefix: com.yardg
   deploymentTarget:
     iOS: "17.0"
 targets:
-  UNIX Island:
+  IslandPet:
     type: application
     platform: iOS
     sources:
