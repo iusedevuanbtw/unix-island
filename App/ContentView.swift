@@ -3,13 +3,13 @@ import PhotosUI
 import SwiftUI
 import UIKit
 
-private enum AppTab: String, CaseIterable, Identifiable {
-    case mascot
-    case terminal
-    case hardware
-    case island
+private enum AppTab: Int, CaseIterable, Identifiable {
+    case mascot = 0
+    case terminal = 1
+    case hardware = 2
+    case island = 3
 
-    var id: String { rawValue }
+    var id: Int { rawValue }
 
     var title: String {
         switch self {
@@ -62,9 +62,135 @@ private extension View {
     }
 }
 
+private struct SlidingGlassTabBar: View {
+    @Binding var selectedTab: AppTab
+    let accent: Color
+
+    @State private var isDragging = false
+    @State private var dragX: CGFloat? = nil
+    @State private var lastHapticTab: AppTab? = nil
+
+    private let hPadding: CGFloat = 6
+    private let barHeight: CGFloat = 56
+    private let haptic = UIImpactFeedbackGenerator(style: .light)
+
+    var body: some View {
+        GeometryReader { geo in
+            let tabs = AppTab.allCases
+            let count = CGFloat(tabs.count)
+            let innerWidth = max(geo.size.width - hPadding * 2, 1)
+            let itemWidth = innerWidth / count
+
+            let baseCenterX = (CGFloat(selectedTab.rawValue) + 0.5) * itemWidth
+            let pillCenterX: CGFloat = {
+                if let x = dragX {
+                    let minX = itemWidth * 0.5
+                    let maxX = innerWidth - itemWidth * 0.5
+                    return min(max(x - hPadding, minX), maxX)
+                }
+                return baseCenterX
+            }()
+
+            ZStack(alignment: .leading) {
+                // Стеклянная подложка-капсула
+                Capsule()
+                    .fill(.ultraThinMaterial)
+                    .overlay(
+                        Capsule().stroke(
+                            LinearGradient(
+                                colors: [Color.white.opacity(0.40), Color.white.opacity(0.08)],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            ),
+                            lineWidth: 1
+                        )
+                    )
+                    .shadow(color: .black.opacity(0.45), radius: 22, x: 0, y: 12)
+
+                // Плавающая стеклянная пилюля (едет за пальцем)
+                Capsule()
+                    .fill(accent.opacity(isDragging ? 0.42 : 0.30))
+                    .overlay(
+                        Capsule().stroke(
+                            LinearGradient(
+                                colors: [Color.white.opacity(isDragging ? 0.65 : 0.38), accent.opacity(0.25)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            lineWidth: isDragging ? 1.2 : 0.8
+                        )
+                    )
+                    .shadow(color: accent.opacity(isDragging ? 0.45 : 0.20), radius: isDragging ? 14 : 6, x: 0, y: 2)
+                    .frame(width: itemWidth - 2, height: barHeight - 12)
+                    .scaleEffect(isDragging ? 1.07 : 1.0)
+                    .position(x: hPadding + pillCenterX, y: barHeight / 2)
+                    .animation(
+                        isDragging
+                            ? .interactiveSpring(response: 0.16, dampingFraction: 0.82)
+                            : .spring(response: 0.34, dampingFraction: 0.76),
+                        value: pillCenterX
+                    )
+                    .animation(.spring(response: 0.25, dampingFraction: 0.75), value: isDragging)
+
+                // Иконки и подписи вкладок
+                HStack(spacing: 0) {
+                    ForEach(tabs) { tab in
+                        let isSelected = selectedTab == tab
+                        VStack(spacing: 3) {
+                            Image(systemName: tab.icon)
+                                .font(.system(size: 15, weight: isSelected ? .bold : .medium))
+                            Text(tab.title)
+                                .font(.system(size: 10, weight: isSelected ? .bold : .medium))
+                        }
+                        .foregroundStyle(isSelected ? .white : .white.opacity(0.56))
+                        .frame(width: itemWidth, height: barHeight)
+                        .scaleEffect(isSelected && isDragging ? 1.08 : 1.0)
+                        .animation(.easeOut(duration: 0.15), value: isSelected)
+                    }
+                }
+                .padding(.horizontal, hPadding)
+            }
+            .contentShape(Capsule())
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { value in
+                        if !isDragging {
+                            isDragging = true
+                            lastHapticTab = selectedTab
+                            haptic.prepare()
+                        }
+                        dragX = value.location.x
+
+                        let rawIndex = Int((value.location.x - hPadding) / itemWidth)
+                        let clamped = min(max(rawIndex, 0), tabs.count - 1)
+                        let targetTab = tabs[clamped]
+
+                        if targetTab != selectedTab {
+                            selectedTab = targetTab
+                            if targetTab != lastHapticTab {
+                                haptic.impactOccurred(intensity: 0.65)
+                                lastHapticTab = targetTab
+                            }
+                        }
+                    }
+                    .onEnded { value in
+                        let rawIndex = Int((value.location.x - hPadding) / itemWidth)
+                        let clamped = min(max(rawIndex, 0), tabs.count - 1)
+                        withAnimation(.spring(response: 0.34, dampingFraction: 0.76)) {
+                            selectedTab = tabs[clamped]
+                            dragX = nil
+                            isDragging = false
+                        }
+                        lastHapticTab = nil
+                    }
+            )
+        }
+        .frame(height: barHeight)
+    }
+}
+
 struct ContentView: View {
     @State private var selectedTab: AppTab = .mascot
-    @Namespace private var tabNamespace
 
     @State private var currentMood: TuxMood = .voidLinux
     @State private var customStatus: String = ""
@@ -120,7 +246,6 @@ struct ContentView: View {
 
     var body: some View {
         ZStack {
-            // Фоновый градиент с деликатным свечением под стекло
             Color(red: 0.04, green: 0.04, blue: 0.06)
                 .ignoresSafeArea()
 
@@ -139,61 +264,53 @@ struct ContentView: View {
                 .offset(x: 130, y: 260)
                 .allowsHitTesting(false)
 
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: 16) {
-                    // Заголовок
-                    HStack(alignment: .center) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("UNIX Island")
-                                .font(.title2.bold())
-                                .foregroundStyle(.white)
-                            Text(statusMessage)
-                                .font(.caption.monospaced())
-                                .foregroundStyle(isError ? .red : .white.opacity(0.62))
-                                .lineLimit(1)
-                        }
-                        Spacer()
-                        Button {
-                            refreshStats()
-                        } label: {
-                            Image(systemName: "arrow.clockwise")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(.white)
-                                .frame(width: 38, height: 38)
-                                .background(.ultraThinMaterial, in: Circle())
-                                .overlay(
-                                    Circle().stroke(Color.white.opacity(0.22), lineWidth: 1)
-                                )
-                        }
+            VStack(spacing: 12) {
+                // Закреплённая шапка
+                HStack(alignment: .center) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("UNIX Island")
+                            .font(.title2.bold())
+                            .foregroundStyle(.white)
+                        Text(statusMessage)
+                            .font(.caption.monospaced())
+                            .foregroundStyle(isError ? .red : .white.opacity(0.62))
+                            .lineLimit(1)
                     }
-                    .padding(.top, 6)
-
-                    // Постоянное компактное превью островка
-                    previewCard
-
-                    // Контент активной вкладки
-                    Group {
-                        switch selectedTab {
-                        case .mascot:
-                            mascotSection
-                        case .terminal:
-                            terminalSection
-                        case .hardware:
-                            hardwareSection
-                        case .island:
-                            islandSection
-                        }
+                    Spacer()
+                    Button {
+                        refreshStats()
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: 38, height: 38)
+                            .background(.ultraThinMaterial, in: Circle())
+                            .overlay(
+                                Circle().stroke(Color.white.opacity(0.22), lineWidth: 1)
+                            )
                     }
-                    .transition(.opacity.combined(with: .move(edge: .bottom)))
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, 110)
+                .padding(.top, 6)
+
+                // Закреплённое превью островка
+                previewCard
+                    .padding(.horizontal, 16)
+
+                // Свайпаемые страницы категорий
+                TabView(selection: $selectedTab) {
+                    pageScroll { mascotSection }.tag(AppTab.mascot)
+                    pageScroll { terminalSection }.tag(AppTab.terminal)
+                    pageScroll { hardwareSection }.tag(AppTab.hardware)
+                    pageScroll { islandSection }.tag(AppTab.island)
+                }
+                .tabViewStyle(.page(indexDisplayMode: .never))
             }
 
-            // Плавающий капсульный слайдер категорий (Liquid Glass Dock)
+            // Плавающий док-слайдер категорий (тап + свайп пальцем)
             VStack {
                 Spacer()
-                floatingCategorySlider
+                SlidingGlassTabBar(selectedTab: $selectedTab, accent: accent)
                     .padding(.horizontal, 16)
                     .padding(.bottom, 12)
             }
@@ -215,6 +332,15 @@ struct ContentView: View {
                     }
                 }
             }
+        }
+    }
+
+    private func pageScroll<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        ScrollView(showsIndicators: false) {
+            content()
+                .padding(.horizontal, 16)
+                .padding(.top, 4)
+                .padding(.bottom, 100)
         }
     }
 
@@ -277,7 +403,7 @@ struct ContentView: View {
 
             Spacer(minLength: 0)
         }
-        .padding(16)
+        .padding(14)
         .background(Color.black.opacity(0.72), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 26, style: .continuous)
@@ -511,55 +637,6 @@ struct ContentView: View {
                     .liquidGlass(cornerRadius: 18, accent: .red)
             }
         }
-    }
-
-    // MARK: - Floating Liquid Glass Slider
-
-    private var floatingCategorySlider: some View {
-        HStack(spacing: 4) {
-            ForEach(AppTab.allCases) { tab in
-                let isSelected = selectedTab == tab
-                Button {
-                    withAnimation(.spring(response: 0.34, dampingFraction: 0.78)) {
-                        selectedTab = tab
-                    }
-                } label: {
-                    VStack(spacing: 3) {
-                        Image(systemName: tab.icon)
-                            .font(.system(size: 15, weight: isSelected ? .bold : .medium))
-                        Text(tab.title)
-                            .font(.system(size: 10, weight: isSelected ? .bold : .medium))
-                    }
-                    .foregroundStyle(isSelected ? .white : .white.opacity(0.55))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
-                    .background {
-                        if isSelected {
-                            Capsule()
-                                .fill(accent.opacity(0.34))
-                                .overlay(
-                                    Capsule().stroke(Color.white.opacity(0.32), lineWidth: 0.8)
-                                )
-                                .matchedGeometryEffect(id: "activeTab", in: tabNamespace)
-                        }
-                    }
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(6)
-        .background(.ultraThinMaterial, in: Capsule())
-        .overlay(
-            Capsule().stroke(
-                LinearGradient(
-                    colors: [Color.white.opacity(0.38), Color.white.opacity(0.08)],
-                    startPoint: .top,
-                    endPoint: .bottom
-                ),
-                lineWidth: 1
-            )
-        )
-        .shadow(color: .black.opacity(0.42), radius: 22, x: 0, y: 12)
     }
 
     // MARK: - Helpers
