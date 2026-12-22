@@ -87,12 +87,12 @@ struct IslandWidgetLiveActivity: Widget {
                     ZStack {
                         Circle()
                             .fill(accent.opacity(0.32))
-                            .frame(width: 52, height: 52)
+                            .frame(width: 50, height: 50)
                             .blur(radius: 10)
-                        MascotView(mood: s.mood, size: 46, customImageData: s.customImageData, theme: s.theme)
+                        MascotView(mood: s.mood, size: 44, customImageData: s.customImageData, theme: s.theme)
                     }
                     .padding(.leading, 4)
-                    .padding(.top, 4)
+                    .padding(.top, 2)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     VStack(alignment: .trailing, spacing: 2) {
@@ -113,7 +113,7 @@ struct IslandWidgetLiveActivity: Widget {
                             .foregroundStyle(accent.opacity(0.85))
                     }
                     .padding(.trailing, 4)
-                    .padding(.top, 4)
+                    .padding(.top, 2)
                 }
                 DynamicIslandExpandedRegion(.center) {
                     VStack(alignment: .leading, spacing: 1.5) {
@@ -122,115 +122,135 @@ struct IslandWidgetLiveActivity: Widget {
                             .foregroundStyle(accent)
                             .lineLimit(1)
 
-                        if expanded {
-                            Group {
-                                HStack(spacing: 4) {
-                                    Text("cpu:").foregroundStyle(accent)
-                                    Text(hw.cpu).foregroundStyle(txt)
-                                }
-                                HStack(spacing: 4) {
-                                    Text("gpu:").foregroundStyle(accent)
-                                    Text(hw.gpu).foregroundStyle(txt)
-                                }
-                                HStack(spacing: 4) {
-                                    Text("dev:").foregroundStyle(accent)
-                                    Text(hw.model).foregroundStyle(txt.opacity(0.9))
-                                }
-                                HStack(spacing: 4) {
-                                    Text("dsk:").foregroundStyle(accent)
-                                    Text(PhoneStats.storageUsage()).foregroundStyle(txt.opacity(0.85))
-                                    Text("up:").foregroundStyle(accent)
-                                    Text(s.pcURL ?? PhoneStats.uptimeShort()).foregroundStyle(txt.opacity(0.85))
-                                }
+                        switch s.mode {
+                        case .neofetch:
+                            HStack(spacing: 4) {
+                                Text("os:").foregroundStyle(accent)
+                                Text(s.osName).foregroundStyle(txt).lineLimit(1)
                             }
-                            .font(.system(size: 9.5, design: .monospaced))
+                            .font(.caption2.monospaced())
+                            HStack(spacing: 4) {
+                                Text("init:").foregroundStyle(accent)
+                                Text(s.initName).foregroundStyle(txt.opacity(0.85))
+                                Text("•").foregroundStyle(.gray)
+                                Text("pkg:").foregroundStyle(accent)
+                                Text(s.mood.pkgManager).foregroundStyle(txt.opacity(0.85))
+                            }
+                            .font(.caption2.monospaced())
                             .lineLimit(1)
-                        } else {
-                            switch s.mode {
-                            case .neofetch:
-                                HStack(spacing: 4) {
-                                    Text("os:").foregroundStyle(accent)
-                                    Text(s.osName).foregroundStyle(txt).lineLimit(1)
-                                }
+
+                        case .fastfetch:
+                            Text("\(s.osName) [\(s.initName)/\(s.mood.pkgManager)]")
                                 .font(.caption2.monospaced())
-                                HStack(spacing: 4) {
-                                    Text("init:").foregroundStyle(accent)
-                                    Text(s.initName).foregroundStyle(txt.opacity(0.85))
-                                    Text("•").foregroundStyle(.gray)
-                                    Text("pkg:").foregroundStyle(accent)
-                                    Text(s.mood.pkgManager).foregroundStyle(txt.opacity(0.85))
-                                }
-                                .font(.caption2.monospaced())
+                                .foregroundStyle(txt)
                                 .lineLimit(1)
 
-                            case .fastfetch:
-                                Text("\(s.osName) [\(s.initName)/\(s.mood.pkgManager)]")
-                                    .font(.caption2.monospaced())
-                                    .foregroundStyle(txt)
-                                    .lineLimit(1)
+                        case .uname:
+                            Text("Darwin \(s.osName) 24.0 arm64")
+                                .font(.caption2.monospaced())
+                                .foregroundStyle(txt)
+                                .lineLimit(1)
+                        }
 
-                            case .uname:
-                                Text("Darwin \(s.osName) 24.0 arm64")
-                                    .font(.caption2.monospaced())
-                                    .foregroundStyle(txt)
-                                    .lineLimit(1)
-                            }
-
-                            if let pc = s.pcLine, !pc.isEmpty {
-                                Text(pc)
-                                    .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                                    .foregroundStyle(accent)
-                                    .lineLimit(1)
-                            } else if !s.statusText.isEmpty {
-                                Text("$ \(s.statusText)")
-                                    .font(.caption2.monospaced().bold())
-                                    .foregroundStyle(accent.opacity(0.95))
-                                    .lineLimit(1)
-                            }
+                        if let pc = s.pcLine, !pc.isEmpty {
+                            Text(pc)
+                                .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                                .foregroundStyle(accent)
+                                .lineLimit(1)
+                        } else if !s.statusText.isEmpty {
+                            Text("$ \(s.statusText)")
+                                .font(.caption2.monospaced().bold())
+                                .foregroundStyle(accent.opacity(0.95))
+                                .lineLimit(1)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 4)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    HStack(spacing: 6) {
-                        Button(intent: CycleMoodIntent(direction: -1)) {
-                            Image(systemName: "chevron.left")
-                                .font(.caption2.bold())
-                                .foregroundStyle(accent)
-                                .frame(width: 24, height: 22)
-                                .background(accent.opacity(0.18), in: Capsule())
+                    VStack(spacing: 5) {
+                        if expanded {
+                            VStack(alignment: .leading, spacing: 2) {
+                                HStack(spacing: 10) {
+                                    HStack(spacing: 3) {
+                                        Text("cpu:").foregroundStyle(accent)
+                                        Text(hw.cpu).foregroundStyle(txt)
+                                    }
+                                    Spacer(minLength: 4)
+                                    HStack(spacing: 3) {
+                                        Text("gpu:").foregroundStyle(accent)
+                                        Text(hw.gpu).foregroundStyle(txt)
+                                    }
+                                }
+                                HStack(spacing: 10) {
+                                    HStack(spacing: 3) {
+                                        Text("dev:").foregroundStyle(accent)
+                                        Text(hw.model).foregroundStyle(txt.opacity(0.9))
+                                    }
+                                    Spacer(minLength: 4)
+                                    HStack(spacing: 3) {
+                                        Text("scr:").foregroundStyle(accent)
+                                        Text(PhoneStats.screenInfo()).foregroundStyle(txt.opacity(0.85))
+                                    }
+                                }
+                                HStack(spacing: 10) {
+                                    HStack(spacing: 3) {
+                                        Text("dsk:").foregroundStyle(accent)
+                                        Text(PhoneStats.storageUsage()).foregroundStyle(txt.opacity(0.85))
+                                    }
+                                    Spacer(minLength: 4)
+                                    HStack(spacing: 3) {
+                                        Text("up:").foregroundStyle(accent)
+                                        Text(s.pcURL ?? PhoneStats.uptimeShort()).foregroundStyle(txt.opacity(0.85))
+                                    }
+                                }
+                            }
+                            .font(.system(size: 9.5, design: .monospaced))
+                            .lineLimit(1)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
                         }
-                        .buttonStyle(.plain)
 
-                        NeofetchColorBar(theme: s.theme, accent: accent, blockWidth: 9, blockHeight: 5)
+                        HStack(spacing: 6) {
+                            Button(intent: CycleMoodIntent(direction: -1)) {
+                                Image(systemName: "chevron.left")
+                                    .font(.caption2.bold())
+                                    .foregroundStyle(accent)
+                                    .frame(width: 24, height: 22)
+                                    .background(accent.opacity(0.18), in: Capsule())
+                            }
+                            .buttonStyle(.plain)
 
-                        Button(intent: ToggleExpandIntent()) {
-                            Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                                .font(.caption2.bold())
-                                .foregroundStyle(accent)
-                                .frame(width: 24, height: 22)
-                                .background(accent.opacity(0.18), in: Capsule())
+                            NeofetchColorBar(theme: s.theme, accent: accent, blockWidth: 9, blockHeight: 5)
+
+                            Button(intent: ToggleExpandIntent()) {
+                                Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                                    .font(.caption2.bold())
+                                    .foregroundStyle(accent)
+                                    .frame(width: 24, height: 22)
+                                    .background(accent.opacity(0.18), in: Capsule())
+                            }
+                            .buttonStyle(.plain)
+
+                            Button(intent: RefreshPCStatsIntent()) {
+                                Image(systemName: "arrow.clockwise")
+                                    .font(.caption2.bold())
+                                    .foregroundStyle(accent)
+                                    .frame(width: 24, height: 22)
+                                    .background(accent.opacity(0.18), in: Capsule())
+                            }
+                            .buttonStyle(.plain)
+
+                            Button(intent: CycleMoodIntent(direction: 1)) {
+                                Image(systemName: "chevron.right")
+                                    .font(.caption2.bold())
+                                    .foregroundStyle(accent)
+                                    .frame(width: 24, height: 22)
+                                    .background(accent.opacity(0.18), in: Capsule())
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
-
-                        Button(intent: RefreshPCStatsIntent()) {
-                            Image(systemName: "arrow.clockwise")
-                                .font(.caption2.bold())
-                                .foregroundStyle(accent)
-                                .frame(width: 24, height: 22)
-                                .background(accent.opacity(0.18), in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-
-                        Button(intent: CycleMoodIntent(direction: 1)) {
-                            Image(systemName: "chevron.right")
-                                .font(.caption2.bold())
-                                .foregroundStyle(accent)
-                                .frame(width: 24, height: 22)
-                                .background(accent.opacity(0.18), in: Capsule())
-                        }
-                        .buttonStyle(.plain)
                     }
                     .padding(.top, 2)
                 }

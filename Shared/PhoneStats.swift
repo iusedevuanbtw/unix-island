@@ -35,10 +35,10 @@ enum PhoneStats {
         let url = URL(fileURLWithPath: NSHomeDirectory())
         guard let vals = try? url.resourceValues(forKeys: [
             .volumeTotalCapacityKey,
-            .volumeAvailableCapacityForImportantUsageKey
+            .volumeAvailableCapacityKey
         ]),
         let total = vals.volumeTotalCapacity,
-        let free = vals.volumeAvailableCapacityForImportantUsage else {
+        let free = vals.volumeAvailableCapacity else {
             return "n/a"
         }
         let totalG = Double(total) / 1_000_000_000
