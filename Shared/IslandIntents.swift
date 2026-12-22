@@ -9,13 +9,8 @@ struct CycleMoodIntent: LiveActivityIntent {
     @Parameter(title: "Direction")
     var direction: Int
 
-    init() {
-        self.direction = 1
-    }
-
-    init(direction: Int) {
-        self.direction = direction
-    }
+    init() { self.direction = 1 }
+    init(direction: Int) { self.direction = direction }
 
     func perform() async throws -> some IntentResult {
         guard let active = Activity<IslandAttributes>.activities.first else {
@@ -23,20 +18,20 @@ struct CycleMoodIntent: LiveActivityIntent {
         }
 
         let all = TuxMood.allCases
-        let currentState = active.content.state
-        let currentIndex = all.firstIndex(of: currentState.mood) ?? 0
-        let count = all.count
-        let nextIndex = (currentIndex + direction + count) % count
-        let nextMood = all[nextIndex]
+        let s = active.content.state
+        let currentIndex = all.firstIndex(of: s.mood) ?? 0
+        let nextMood = all[(currentIndex + direction + all.count) % all.count]
 
         let newState = IslandAttributes.ContentState(
             mood: nextMood,
-            statusText: nextMood.title,
-            startedAt: currentState.startedAt,
-            userHost: currentState.userHost,
-            mode: currentState.mode,
-            theme: currentState.theme,
-            batteryPercent: currentState.batteryPercent,
+            statusText: s.statusText,
+            osName: nextMood.title,
+            initName: nextMood.initSystem,
+            startedAt: s.startedAt,
+            userHost: s.userHost,
+            mode: s.mode,
+            theme: s.theme,
+            batteryPercent: s.batteryPercent,
             customImageData: nil
         )
         await active.update(ActivityContent(state: newState, staleDate: nil))

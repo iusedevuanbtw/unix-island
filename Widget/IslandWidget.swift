@@ -51,17 +51,10 @@ struct IslandWidgetLiveActivity: Widget {
                     Text(s.userHost)
                         .font(.caption.monospaced().bold())
                         .foregroundStyle(accent)
-                    if s.mode == .uname {
-                        Text("Darwin \(s.mood.shortTag) arm64 bat:\(s.batteryPercent)%")
-                            .font(.caption2.monospaced())
-                            .foregroundStyle(txt)
-                            .lineLimit(1)
-                    } else {
-                        Text(s.statusText)
-                            .font(.subheadline.monospaced().bold())
-                            .foregroundStyle(txt)
-                            .lineLimit(1)
-                    }
+                    Text(s.statusText.isEmpty ? s.osName : "$ \(s.statusText)")
+                        .font(.subheadline.monospaced().bold())
+                        .foregroundStyle(txt)
+                        .lineLimit(1)
                     NeofetchColorBar(theme: s.theme, accent: accent, blockWidth: 10, blockHeight: 5)
                         .padding(.top, 2)
                 }
@@ -131,37 +124,45 @@ struct IslandWidgetLiveActivity: Widget {
                         case .neofetch:
                             HStack(spacing: 4) {
                                 Text("os:").foregroundStyle(accent)
-                                Text(s.statusText).foregroundStyle(txt).lineLimit(1)
+                                Text(s.osName).foregroundStyle(txt).lineLimit(1)
                             }
                             .font(.caption2.monospaced())
                             HStack(spacing: 4) {
                                 Text("init:").foregroundStyle(accent)
-                                Text(s.mood.initSystem).foregroundStyle(txt.opacity(0.85))
+                                Text(s.initName).foregroundStyle(txt.opacity(0.85))
                                 Text("•").foregroundStyle(.gray)
                                 Text("pkg:").foregroundStyle(accent)
                                 Text(s.mood.pkgManager).foregroundStyle(txt.opacity(0.85))
                             }
                             .font(.caption2.monospaced())
                             .lineLimit(1)
+                            if !s.statusText.isEmpty {
+                                Text("$ \(s.statusText)")
+                                    .font(.caption2.monospaced().bold())
+                                    .foregroundStyle(accent.opacity(0.95))
+                                    .lineLimit(1)
+                            }
 
                         case .fastfetch:
-                            Text("\(s.mood.title) [\(s.mood.initSystem)/\(s.mood.pkgManager)]")
+                            Text("\(s.osName) [\(s.initName)/\(s.mood.pkgManager)]")
                                 .font(.caption2.monospaced())
                                 .foregroundStyle(txt)
                                 .lineLimit(1)
-                            Text("status: \(s.statusText)")
-                                .font(.caption2.monospaced())
-                                .foregroundStyle(txt.opacity(0.8))
-                                .lineLimit(1)
+                            if !s.statusText.isEmpty {
+                                Text("$ \(s.statusText)")
+                                    .font(.caption2.monospaced())
+                                    .foregroundStyle(txt.opacity(0.85))
+                                    .lineLimit(1)
+                            }
 
                         case .uname:
-                            Text("Darwin \(s.mood.shortTag) 24.0 arm64")
+                            Text("Darwin \(s.osName) 24.0 arm64")
                                 .font(.caption2.monospaced())
                                 .foregroundStyle(txt)
                                 .lineLimit(1)
-                            Text("\(s.statusText) • bat:\(s.batteryPercent)%")
+                            Text(s.statusText.isEmpty ? "bat:\(s.batteryPercent)%" : "$ \(s.statusText) • bat:\(s.batteryPercent)%")
                                 .font(.caption2.monospaced())
-                                .foregroundStyle(txt.opacity(0.8))
+                                .foregroundStyle(txt.opacity(0.85))
                                 .lineLimit(1)
                         }
                     }

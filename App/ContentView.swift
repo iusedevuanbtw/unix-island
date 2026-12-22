@@ -6,6 +6,8 @@ import UIKit
 struct ContentView: View {
     @State private var currentMood: TuxMood = .voidLinux
     @State private var customStatus: String = ""
+    @State private var customOS: String = ""
+    @State private var customInit: String = ""
     @State private var userHost: String = "yardg@iphone"
     @State private var displayMode: DisplayMode = .neofetch
     @State private var theme: TerminalTheme = .native
@@ -32,6 +34,21 @@ struct ContentView: View {
     ]
 
     private var accent: Color { theme.accent(for: currentMood) }
+    private var resolvedOS: String {
+        let t = customOS.trimmingCharacters(in: .whitespacesAndNewlines)
+        return t.isEmpty ? currentMood.title : t
+    }
+    private var resolvedInit: String {
+        let t = customInit.trimmingCharacters(in: .whitespacesAndNewlines)
+        return t.isEmpty ? currentMood.initSystem : t
+    }
+    private var resolvedHost: String {
+        let t = userHost.trimmingCharacters(in: .whitespacesAndNewlines)
+        return t.isEmpty ? "yardg@iphone" : t
+    }
+    private var resolvedStatus: String {
+        customStatus.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
 
     var body: some View {
         NavigationStack {
@@ -53,24 +70,27 @@ struct ContentView: View {
                         }
 
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(userHost.isEmpty ? "yardg@iphone" : userHost)
+                            Text(resolvedHost)
                                 .font(.subheadline.monospaced().bold())
                                 .foregroundStyle(accent)
                             if displayMode == .uname {
-                                Text("Darwin \(currentMood.shortTag) arm64 bat:\(currentBattery())%")
+                                Text("Darwin \(resolvedOS) arm64 bat:\(currentBattery())%")
                                     .font(.caption2.monospaced())
                                     .foregroundStyle(theme.textColor())
                                     .lineLimit(2)
                             } else {
-                                Text("os: \(currentMood.title)")
+                                Text("os: \(resolvedOS)")
                                     .font(.caption.monospaced())
                                     .foregroundStyle(theme.textColor())
-                                Text("init: \(currentMood.initSystem) • pkg: \(currentMood.pkgManager)")
+                                Text("init: \(resolvedInit) • pkg: \(currentMood.pkgManager)")
                                     .font(.caption2.monospaced())
                                     .foregroundStyle(theme.textColor().opacity(0.85))
-                                Text("bat: \(currentBattery())% • mode: \(displayMode.label)")
-                                    .font(.caption2.monospaced())
-                                    .foregroundStyle(.gray)
+                            }
+                            if !resolvedStatus.isEmpty {
+                                Text("$ \(resolvedStatus)")
+                                    .font(.caption2.monospaced().bold())
+                                    .foregroundStyle(accent.opacity(0.95))
+                                    .lineLimit(1)
                             }
 
                             HStack(spacing: 3) {
@@ -110,32 +130,28 @@ struct ContentView: View {
                         .onChange(of: theme) { _, _ in pushUpdateIfActive() }
                     }
 
-                    // user@host и свой статус
-                    HStack(spacing: 8) {
-                        Text("host:")
-                            .font(.caption.monospaced().bold())
-                            .foregroundStyle(accent)
-                        TextField("yardg@iphone", text: $userHost)
-                            .font(.footnote.monospaced())
-                            .autocorrectionDisabled()
-                            .textInputAutocapitalization(.never)
-                            .onSubmit { pushUpdateIfActive() }
-                    }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 9)
-                    .background(Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                    // host
+                    fieldRow(prefix: "host:", placeholder: "yardg@iphone", text: $userHost)
 
+                    // os + init в одну строку
+                    HStack(spacing: 8) {
+                        fieldRow(prefix: "os:", placeholder: currentMood.title, text: $customOS)
+                        fieldRow(prefix: "init:", placeholder: currentMood.initSystem, text: $customInit)
+                    }
+
+                    // $ статус
                     HStack(spacing: 8) {
                         Text("$")
                             .font(.callout.monospaced().bold())
                             .foregroundStyle(accent)
-                        TextField("статус (опционально: I use Void btw)", text: $customStatus)
+                        TextField("статус (напр. I use Void btw)", text: $customStatus)
                             .font(.footnote.monospaced())
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
-                            .onSubmit { pushUpdateIfActive() }
                         if !customStatus.isEmpty {
-                            Button { customStatus = "" } label: {
+                            Button {
+                                customStatus = ""
+                            } label: {
                                 Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
                             }
                         }
@@ -200,6 +216,8 @@ struct ContentView: View {
                             Button {
                                 customImageData = nil
                                 selectedPhotoItem = nil
+                                customOS = ""
+                                customInit = ""
                                 setMood(mood, keepCustomImage: false)
                             } label: {
                                 VStack(spacing: 6) {
@@ -243,7 +261,26 @@ struct ContentView: View {
                 .padding()
             }
             .navigationTitle("UNIX Island")
+            .onChange(of: customStatus) { _, _ in pushUpdateIfActive() }
+            .onChange(of: customOS)     { _, _ in pushUpdateIfActive() }
+            .onChange(of: customInit)   { _, _ in pushUpdateIfActive() }
+            .onChange(of: userHost)     { _, _ in pushUpdateIfActive() }
         }
+    }
+
+    private func fieldRow(prefix: String, placeholder: String, text: Binding<String>) -> some View {
+        HStack(spacing: 6) {
+            Text(prefix)
+                .font(.caption.monospaced().bold())
+                .foregroundStyle(accent)
+            TextField(placeholder, text: text)
+                .font(.footnote.monospaced())
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
     }
 
     private func currentBattery() -> Int {
@@ -282,48 +319,36 @@ struct ContentView: View {
             return
         }
 
-        let trimmed = customStatus.trimmingCharacters(in: .whitespacesAndNewlines)
-        let label = trimmed.isEmpty ? mood.title : trimmed
-        let host = userHost.trimmingCharacters(in: .whitespacesAndNewlines)
-        let finalHost = host.isEmpty ? "yardg@iphone" : host
         let imgData = keepCustomImage ? customImageData : nil
+        let state = IslandAttributes.ContentState(
+            mood: mood,
+            statusText: resolvedStatus,
+            osName: resolvedOS,
+            initName: resolvedInit,
+            startedAt: Activity<IslandAttributes>.activities.first?.content.state.startedAt ?? Date(),
+            userHost: resolvedHost,
+            mode: displayMode,
+            theme: theme,
+            batteryPercent: currentBattery(),
+            customImageData: imgData
+        )
 
         if let active = Activity<IslandAttributes>.activities.first {
-            let newState = IslandAttributes.ContentState(
-                mood: mood,
-                statusText: label,
-                startedAt: active.content.state.startedAt,
-                userHost: finalHost,
-                mode: displayMode,
-                theme: theme,
-                batteryPercent: currentBattery(),
-                customImageData: imgData
-            )
             Task {
-                await active.update(ActivityContent(state: newState, staleDate: nil))
+                await active.update(ActivityContent(state: state, staleDate: nil))
                 await MainActor.run {
-                    statusMessage = "updated → \(mood.title) [\(displayMode.label) / \(theme.label)]"
+                    statusMessage = "updated → \(resolvedOS) [\(resolvedInit)]"
                 }
             }
         } else {
-            let newState = IslandAttributes.ContentState(
-                mood: mood,
-                statusText: label,
-                startedAt: Date(),
-                userHost: finalHost,
-                mode: displayMode,
-                theme: theme,
-                batteryPercent: currentBattery(),
-                customImageData: imgData
-            )
             do {
                 let attributes = IslandAttributes(petName: mood.buttonLabel)
                 _ = try Activity<IslandAttributes>.request(
                     attributes: attributes,
-                    content: ActivityContent(state: newState, staleDate: nil),
+                    content: ActivityContent(state: state, staleDate: nil),
                     pushType: nil
                 )
-                statusMessage = "started → \(mood.title). свайпай на рабочий стол"
+                statusMessage = "started → \(resolvedOS). свайпай на рабочий стол"
             } catch {
                 isError = true
                 statusMessage = "ошибка: \(error.localizedDescription)"

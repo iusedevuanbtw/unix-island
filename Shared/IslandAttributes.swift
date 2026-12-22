@@ -185,6 +185,8 @@ struct IslandAttributes: ActivityAttributes {
     public struct ContentState: Codable, Hashable {
         var mood: TuxMood
         var statusText: String
+        var osName: String
+        var initName: String
         var startedAt: Date
         var userHost: String
         var mode: DisplayMode
