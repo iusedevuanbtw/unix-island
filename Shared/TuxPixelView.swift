@@ -5,8 +5,6 @@ struct TuxPixelView: View {
     var size: CGFloat = 24
     var faceOnly: Bool = false
 
-    // Легенда:
-    // . = прозрачный, B = чёрный, W = белый, O = оранжевый, R = красный (sudo), C = циан (терминал)
     private var grid: [String] {
         if faceOnly {
             return [
@@ -101,7 +99,7 @@ struct TuxPixelView: View {
 
     private func color(for char: Character) -> Color {
         switch char {
-        case "B": return Color(white: 0.14) // чуть светлее #000, чтобы Tux не сливался с чёрной таблеткой
+        case "B": return Color(white: 0.14)
         case "W": return .white
         case "O": return Color.orange
         case "R": return Color.red
@@ -111,25 +109,24 @@ struct TuxPixelView: View {
     }
 
     var body: some View {
-        Canvas { context, canvasSize in
-            let rows = grid.count
-            let cols = grid.first?.count ?? 1
-            let cellW = canvasSize.width / CGFloat(cols)
-            let cellH = canvasSize.height / CGFloat(rows)
+        let rows = grid.count
+        let cols = grid.first?.count ?? 1
+        let height = faceOnly ? size * 0.65 : size
+        let cellW = size / CGFloat(cols)
+        let cellH = height / CGFloat(rows)
 
-            for (r, row) in grid.enumerated() {
-                for (c, ch) in row.enumerated() where ch != "." {
-                    let rect = CGRect(
-                        x: CGFloat(c) * cellW,
-                        y: CGFloat(r) * cellH,
-                        width: cellW + 0.3,
-                        height: cellH + 0.3
-                    )
-                    context.fill(Path(rect), with: .color(color(for: ch)))
+        VStack(spacing: 0) {
+            ForEach(0..<rows, id: \.self) { r in
+                let rowChars = Array(grid[r])
+                HStack(spacing: 0) {
+                    ForEach(0..<rowChars.count, id: \.self) { c in
+                        Rectangle()
+                            .fill(color(for: rowChars[c]))
+                            .frame(width: cellW, height: cellH)
+                    }
                 }
             }
         }
-        .frame(width: size, height: faceOnly ? size * 0.65 : size)
+        .frame(width: size, height: height)
     }
 }
-
