@@ -5,9 +5,14 @@ enum TuxMood: String, Codable, CaseIterable, Identifiable {
     case tux
     case beastie
     case puffy
-    case arch
+    case glenda
     case voidLinux
+    case devuan
+    case arch
+    case artix
     case debian
+    case alpine
+    case slackware
     case nixos
     case gentoo
     case fedora
@@ -19,26 +24,93 @@ enum TuxMood: String, Codable, CaseIterable, Identifiable {
         case .tux:       return "Tux"
         case .beastie:   return "Beastie"
         case .puffy:     return "Puffy"
-        case .arch:      return "Arch"
+        case .glenda:    return "Glenda"
         case .voidLinux: return "Void"
+        case .devuan:    return "Devuan"
+        case .arch:      return "Arch"
+        case .artix:     return "Artix"
         case .debian:    return "Debian"
+        case .alpine:    return "Alpine"
+        case .slackware: return "Slack"
         case .nixos:     return "NixOS"
         case .gentoo:    return "Gentoo"
         case .fedora:    return "Fedora"
         }
     }
 
+    var shortTag: String {
+        switch self {
+        case .tux:       return "lnx"
+        case .beastie:   return "bsd"
+        case .puffy:     return "obsd"
+        case .glenda:    return "p9"
+        case .voidLinux: return "void"
+        case .devuan:    return "dev"
+        case .arch:      return "arch"
+        case .artix:     return "artix"
+        case .debian:    return "deb"
+        case .alpine:    return "alp"
+        case .slackware: return "slk"
+        case .nixos:     return "nix"
+        case .gentoo:    return "gen"
+        case .fedora:    return "fed"
+        }
+    }
+
     var title: String {
         switch self {
-        case .tux:       return "Linux • Tux"
-        case .beastie:   return "FreeBSD • Beastie"
-        case .puffy:     return "OpenBSD • Puffy"
-        case .arch:      return "Arch Linux"
+        case .tux:       return "Linux"
+        case .beastie:   return "FreeBSD"
+        case .puffy:     return "OpenBSD"
+        case .glenda:    return "Plan 9"
         case .voidLinux: return "Void Linux"
+        case .devuan:    return "Devuan"
+        case .arch:      return "Arch Linux"
+        case .artix:     return "Artix Linux"
         case .debian:    return "Debian"
+        case .alpine:    return "Alpine"
+        case .slackware: return "Slackware"
         case .nixos:     return "NixOS"
         case .gentoo:    return "Gentoo"
         case .fedora:    return "Fedora"
+        }
+    }
+
+    var initSystem: String {
+        switch self {
+        case .tux:       return "kernel"
+        case .beastie:   return "rc.d"
+        case .puffy:     return "rc"
+        case .glenda:    return "rc/9p"
+        case .voidLinux: return "runit"
+        case .devuan:    return "sysvinit"
+        case .arch:      return "systemd"
+        case .artix:     return "openrc"
+        case .debian:    return "systemd"
+        case .alpine:    return "openrc"
+        case .slackware: return "bsd-init"
+        case .nixos:     return "systemd"
+        case .gentoo:    return "openrc"
+        case .fedora:    return "systemd"
+        }
+    }
+
+    var pkgManager: String {
+        switch self {
+        case .tux:       return "source"
+        case .beastie:   return "pkg"
+        case .puffy:     return "pkg_add"
+        case .glenda:    return "mk"
+        case .voidLinux: return "xbps"
+        case .devuan:    return "apt"
+        case .arch:      return "pacman"
+        case .artix:     return "pacman"
+        case .debian:    return "apt"
+        case .alpine:    return "apk"
+        case .slackware: return "slackpkg"
+        case .nixos:     return "nix"
+        case .gentoo:    return "emerge"
+        case .fedora:    return "dnf"
         }
     }
 
@@ -47,9 +119,14 @@ enum TuxMood: String, Codable, CaseIterable, Identifiable {
         case .tux:       return "terminal.fill"
         case .beastie:   return "flame.fill"
         case .puffy:     return "shield.lefthalf.filled"
-        case .arch:      return "triangle.fill"
+        case .glenda:    return "hare.fill"
         case .voidLinux: return "circle.dashed"
+        case .devuan:    return "arrow.trianglehead.2.counterclockwise.rotate.90"
+        case .arch:      return "triangle.fill"
+        case .artix:     return "triangle"
         case .debian:    return "hurricane"
+        case .alpine:    return "mountain.2.fill"
+        case .slackware: return "s.circle.fill"
         case .nixos:     return "snowflake"
         case .gentoo:    return "bolt.fill"
         case .fedora:    return "f.circle.fill"
@@ -61,11 +138,16 @@ enum TuxMood: String, Codable, CaseIterable, Identifiable {
         case .tux:       return .orange
         case .beastie:   return Color(red: 0.90, green: 0.18, blue: 0.18)
         case .puffy:     return Color(red: 0.95, green: 0.80, blue: 0.25)
+        case .glenda:    return Color(red: 0.96, green: 0.78, blue: 0.84)
+        case .voidLinux: return Color(red: 0.30, green: 0.62, blue: 0.42)
+        case .devuan:    return Color(red: 0.42, green: 0.48, blue: 0.88)
         case .arch:      return Color(red: 0.09, green: 0.58, blue: 0.82)
-        case .voidLinux: return Color(red: 0.28, green: 0.50, blue: 0.36)
+        case .artix:     return Color(red: 0.12, green: 0.67, blue: 0.86)
         case .debian:    return Color(red: 0.84, green: 0.03, blue: 0.32)
+        case .alpine:    return Color(red: 0.16, green: 0.42, blue: 0.68)
+        case .slackware: return Color(red: 0.48, green: 0.52, blue: 0.80)
         case .nixos:     return Color(red: 0.32, green: 0.49, blue: 0.77)
-        case .gentoo:    return Color(red: 0.33, green: 0.30, blue: 0.56)
+        case .gentoo:    return Color(red: 0.58, green: 0.52, blue: 0.88)
         case .fedora:    return Color(red: 0.24, green: 0.43, blue: 0.71)
         }
     }
@@ -75,6 +157,7 @@ struct IslandAttributes: ActivityAttributes {
     public struct ContentState: Codable, Hashable {
         var mood: TuxMood
         var statusText: String
+        var startedAt: Date
     }
 
     var petName: String
